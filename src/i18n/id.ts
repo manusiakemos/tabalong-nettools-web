@@ -16,7 +16,24 @@ export interface LegalDoc {
   sections: LegalSection[];
 }
 
-/** Screenshot shown with a feature; the file names live in HomePage.astro. */
+export type ToolKey =
+  'ping' | 'traceroute' | 'dns' | 'portscan' | 'whois' | 'telnet' | 'lanscan' | 'httpbench';
+
+interface ToolItem {
+  key: ToolKey;
+  name: string;
+  desc: string;
+  /** Availability note shown next to the name; empty when the tool runs everywhere. */
+  note: string;
+}
+
+interface Tools {
+  title: string;
+  intro: string;
+  items: ToolItem[];
+}
+
+/** Screenshot shown with a feature; the image files are listed in HomePage.astro. */
 type FeatureImage = 'ping' | 'portscan' | 'compact';
 
 interface Feature {
@@ -28,6 +45,37 @@ interface Feature {
   caption: string;
 }
 
+interface Features {
+  title: string;
+  items: Feature[];
+}
+
+interface PrivacyFact {
+  term: string;
+  detail: string;
+  /** Repository link shown after the detail. */
+  link?: LegalLinkKey;
+}
+
+interface Privacy {
+  title: string;
+  intro: string;
+  facts: PrivacyFact[];
+  link: string;
+}
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface Faq {
+  title: string;
+  items: FaqItem[];
+  /** Sentence with {terms} where the link to the terms page goes. */
+  terms: string;
+}
+
 /**
  * Indonesian is the source dictionary. `en.ts` must match this shape exactly
  * (its type is `typeof id`), so adding a string here forces a translation.
@@ -35,9 +83,139 @@ interface Feature {
  * Tool names and descriptions are copied from the app's own i18n
  * (net-tools/app/src/i18n/id.ts) so the website and the app say the same thing.
  */
-const id = {
-  lang: { name: 'Bahasa Indonesia' },
+const tools: Tools = {
+  title: 'Delapan alat dalam satu aplikasi',
+  intro:
+    'Pilih alatnya, isi targetnya, lalu mulai. Hasil muncul bertahap selagi tugas berjalan dan bisa dihentikan kapan saja. Setiap tugas tersimpan di Riwayat Tugas.',
+  items: [
+    {
+      key: 'ping',
+      name: 'Ping',
+      desc: 'Cek apakah host menjawab dan berapa latensinya',
+      note: '',
+    },
+    { key: 'traceroute', name: 'Trace Route', desc: 'Lihat jalur hop menuju host', note: '' },
+    {
+      key: 'dns',
+      name: 'DNS Lookup',
+      desc: 'Cari record A, AAAA, MX, TXT, dan lainnya',
+      note: '',
+    },
+    { key: 'portscan', name: 'Port Scan', desc: 'Periksa port TCP yang terbuka', note: '' },
+    { key: 'whois', name: 'Whois', desc: 'Data pendaftaran domain dan IP', note: '' },
+    { key: 'telnet', name: 'Telnet', desc: 'Terminal TCP interaktif', note: '' },
+    { key: 'lanscan', name: 'LAN Scan', desc: 'Temukan perangkat di jaringan lokal', note: '' },
+    {
+      key: 'httpbench',
+      name: 'HTTP Benchmark',
+      desc: 'Uji beban server web milik Anda',
+      note: 'Hanya di desktop',
+    },
+  ],
+};
 
+const features: Features = {
+  title: 'Beginilah tampilannya',
+  items: [
+    {
+      title: 'Ukur latensi dan lacak jalurnya',
+      body: 'Ping mengirim paket ke host atau alamat IP dan mencatat latensi setiap paket. Trace Route menaikkan TTL selangkah demi selangkah untuk memperlihatkan setiap hop menuju tujuan, lengkap dengan nama host dan latensinya.',
+      points: [
+        'Latensi minimum, rata-rata, dan maksimum, ditambah jitter dan persentase paket yang hilang',
+        'Jika ICMP tidak tersedia atau diblokir, Ping beralih ke TCP ping',
+        'Hop yang tidak menjawab ditandai, tidak menggantung',
+      ],
+      image: 'ping',
+      alt: 'Hasil Ping di Tabalong NetTools: ringkasan latensi dan tabel sepuluh paket yang semuanya dijawab.',
+      caption: 'Ping ke tabalongkab.go.id: sepuluh paket terkirim, sepuluh dijawab.',
+    },
+    {
+      title: 'Cari port yang terbuka',
+      body: 'Port Scan memeriksa port TCP satu per satu, per rentang, atau lewat preset web, mail, database, dan remote access. Telnet membuka koneksi TCP interaktif untuk memeriksa perangkat jaringan atau layanan mentah.',
+      points: [
+        'Status terbuka, tertutup, atau tersaring untuk setiap port',
+        'Deteksi layanan umum dan banner grabbing',
+        'Progres dan estimasi sisa waktu, bisa dihentikan',
+      ],
+      image: 'portscan',
+      alt: 'Layar Port Scan di Tabalong NetTools: pilihan preset, kolom port kustom, dan ringkasan dua port yang terbuka.',
+      caption: 'Port Scan ke tabalongkab.go.id pada port 80 dan 443: keduanya terbuka.',
+    },
+    {
+      title: 'Satu aplikasi untuk ponsel dan laptop',
+      body: 'Di layar lebar, alat tersusun di bilah samping dan hasil tampil di sebelahnya. Di layar sempit, daftar alat berubah menjadi tampilan ringkas dengan target sentuh minimal 44 px.',
+      points: [
+        'Tema terang dan gelap mengikuti sistem',
+        'Bahasa Indonesia dan Inggris',
+        'Versi iPhone, iPad, dan Android menyusul di toko aplikasi',
+      ],
+      image: 'compact',
+      alt: 'Tampilan ringkas Tabalong NetTools untuk layar sempit: logo, tagline, dan daftar alat.',
+      caption: 'Tampilan ringkas yang dipakai di layar sempit.',
+    },
+  ],
+};
+
+const privacy: Privacy = {
+  title: 'Hasil pemeriksaan Anda tinggal di perangkat Anda',
+  intro:
+    'Tabalong NetTools tidak punya akun, backend, maupun telemetri. Riwayat tugas, daftar server, dan pengaturan disimpan di perangkat Anda.',
+  facts: [
+    {
+      term: 'Tanpa akun',
+      detail: 'Tidak perlu login, dan aplikasi tidak mengumpulkan data pengguna.',
+    },
+    {
+      term: 'Tanpa telemetri',
+      detail:
+        'Aplikasi tidak memuat analitik atau pelacak. Riwayat tugas dan daftar server tidak pernah dikirim ke mana pun.',
+    },
+    {
+      term: 'Bendera negara IP',
+      detail:
+        'Alamat IP publik pada hasil dikirim ke api.country.is untuk menampilkan bendera. IP lokal tidak pernah dikirim, dan fitur ini bisa dimatikan.',
+    },
+    {
+      term: 'Kode sumber terbuka',
+      detail: 'Lisensi MIT. Seluruh kode bisa diperiksa dan diaudit di',
+      link: 'appRepo',
+    },
+  ],
+  link: 'Baca kebijakan privasi',
+};
+
+const faq: Faq = {
+  title: 'Pertanyaan umum',
+  items: [
+    {
+      q: 'Kenapa hasil Ping saya memakai TCP?',
+      a: 'Ping memakai ICMP bila sistem operasi mengizinkannya. Kalau ICMP tidak tersedia atau diblokir, Ping otomatis beralih ke TCP ping.',
+    },
+    {
+      q: 'Kenapa alamat MAC tidak muncul di iPhone atau Android?',
+      a: 'Alamat MAC hanya bisa dibaca dari tabel ARP di desktop. Di iOS dan Android, LAN Scan tetap menemukan perangkat lewat ping sweep, probe TCP, dan mDNS, tetapi tanpa alamat MAC.',
+    },
+    {
+      q: 'Kenapa LAN Scan di iPhone tidak menampilkan nama perangkat?',
+      a: 'Pencarian mDNS di iOS memerlukan izin jaringan multicast dari Apple. Tanpa izin itu, LAN Scan tetap berjalan tetapi tanpa nama dari mDNS.',
+    },
+    {
+      q: 'Apakah ada versi web?',
+      a: 'Tidak. Peramban tidak bisa mengirim paket ICMP atau membuka koneksi TCP mentah, jadi alat-alat ini berjalan sebagai aplikasi asli di perangkat Anda.',
+    },
+    {
+      q: 'Apakah aplikasi ini gratis?',
+      a: 'Ya. Semua fitur terbuka untuk semua orang, tanpa akun, tanpa versi Pro, dan tanpa pembelian dalam aplikasi.',
+    },
+    {
+      q: 'Boleh dipakai untuk memindai jaringan siapa saja?',
+      a: 'Tidak. Port Scan, LAN Scan, dan HTTP Benchmark hanya boleh dipakai pada jaringan dan server milik Anda sendiri, atau yang pemiliknya sudah memberi izin. Memindai jaringan pihak lain tanpa izin bisa melanggar hukum.',
+    },
+  ],
+  terms: 'Aturan pemakaian yang lengkap ada di halaman {terms}.',
+};
+
+const id = {
   meta: {
     siteName: 'Tabalong NetTools',
     title: 'Tabalong NetTools: alat diagnostik jaringan',
@@ -71,138 +249,10 @@ const id = {
       'Beranda aplikasi dengan tagline "Alat jaringan, tersimpan di perangkat Anda" dan kartu untuk Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, LAN Scan, serta HTTP Benchmark.',
   },
 
-  tools: {
-    title: 'Delapan alat dalam satu aplikasi',
-    intro:
-      'Pilih alatnya, isi targetnya, lalu mulai. Hasil muncul bertahap selagi tugas berjalan dan bisa dihentikan kapan saja. Setiap tugas tersimpan di Riwayat Tugas.',
-    items: [
-      {
-        key: 'ping',
-        name: 'Ping',
-        desc: 'Cek apakah host menjawab dan berapa latensinya',
-        note: '',
-      },
-      { key: 'traceroute', name: 'Trace Route', desc: 'Lihat jalur hop menuju host', note: '' },
-      {
-        key: 'dns',
-        name: 'DNS Lookup',
-        desc: 'Cari record A, AAAA, MX, TXT, dan lainnya',
-        note: '',
-      },
-      { key: 'portscan', name: 'Port Scan', desc: 'Periksa port TCP yang terbuka', note: '' },
-      { key: 'whois', name: 'Whois', desc: 'Data pendaftaran domain dan IP', note: '' },
-      { key: 'telnet', name: 'Telnet', desc: 'Terminal TCP interaktif', note: '' },
-      { key: 'lanscan', name: 'LAN Scan', desc: 'Temukan perangkat di jaringan lokal', note: '' },
-      {
-        key: 'httpbench',
-        name: 'HTTP Benchmark',
-        desc: 'Uji beban server web milik Anda',
-        note: 'Hanya di desktop',
-      },
-    ] as { key: string; name: string; desc: string; note: string }[],
-  },
-
-  features: {
-    title: 'Beginilah tampilannya',
-    items: [
-      {
-        title: 'Ukur latensi dan lacak jalurnya',
-        body: 'Ping mengirim paket ke host atau alamat IP dan mencatat latensi setiap paket. Trace Route menaikkan TTL selangkah demi selangkah untuk memperlihatkan setiap hop menuju tujuan, lengkap dengan nama host dan latensinya.',
-        points: [
-          'Latensi minimum, rata-rata, dan maksimum, ditambah jitter dan persentase paket yang hilang',
-          'Jika ICMP tidak tersedia atau diblokir, Ping beralih ke TCP ping',
-          'Hop yang tidak menjawab ditandai, tidak menggantung',
-        ],
-        image: 'ping' as FeatureImage,
-        alt: 'Hasil Ping di Tabalong NetTools: ringkasan latensi dan tabel sepuluh paket yang semuanya dijawab.',
-        caption: 'Ping ke tabalongkab.go.id: sepuluh paket terkirim, sepuluh dijawab.',
-      },
-      {
-        title: 'Cari port yang terbuka',
-        body: 'Port Scan memeriksa port TCP satu per satu, per rentang, atau lewat preset web, mail, database, dan remote access. Telnet membuka koneksi TCP interaktif untuk memeriksa perangkat jaringan atau layanan mentah.',
-        points: [
-          'Status terbuka, tertutup, atau tersaring untuk setiap port',
-          'Deteksi layanan umum dan banner grabbing',
-          'Progres dan estimasi sisa waktu, bisa dihentikan',
-        ],
-        image: 'portscan' as FeatureImage,
-        alt: 'Layar Port Scan di Tabalong NetTools: pilihan preset, kolom port kustom, dan ringkasan dua port yang terbuka.',
-        caption: 'Port Scan ke tabalongkab.go.id pada port 80 dan 443: keduanya terbuka.',
-      },
-      {
-        title: 'Satu aplikasi untuk ponsel dan laptop',
-        body: 'Di layar lebar, alat tersusun di bilah samping dan hasil tampil di sebelahnya. Di layar sempit, daftar alat berubah menjadi tampilan ringkas dengan target sentuh minimal 44 px.',
-        points: [
-          'Tema terang dan gelap mengikuti sistem',
-          'Bahasa Indonesia dan Inggris',
-          'Versi iPhone, iPad, dan Android menyusul di toko aplikasi',
-        ],
-        image: 'compact' as FeatureImage,
-        alt: 'Tampilan ringkas Tabalong NetTools untuk layar sempit: logo, tagline, dan daftar alat.',
-        caption: 'Tampilan ringkas yang dipakai di layar sempit.',
-      },
-    ] as Feature[],
-  },
-
-  privacy: {
-    title: 'Hasil pemeriksaan Anda tinggal di perangkat Anda',
-    intro:
-      'Tabalong NetTools tidak punya akun, backend, maupun telemetri. Riwayat tugas, daftar server, dan pengaturan disimpan di perangkat Anda.',
-    facts: [
-      {
-        term: 'Tanpa akun',
-        detail: 'Tidak perlu login, dan aplikasi tidak mengumpulkan data pengguna.',
-      },
-      {
-        term: 'Tanpa telemetri',
-        detail:
-          'Aplikasi tidak memuat analitik atau pelacak. Riwayat tugas dan daftar server tidak pernah dikirim ke mana pun.',
-      },
-      {
-        term: 'Bendera negara IP',
-        detail:
-          'Alamat IP publik pada hasil dikirim ke api.country.is untuk menampilkan bendera. IP lokal tidak pernah dikirim, dan fitur ini bisa dimatikan.',
-      },
-      {
-        term: 'Kode sumber terbuka',
-        detail: 'Lisensi MIT. Seluruh kode bisa diperiksa dan diaudit di',
-        href: 'https://github.com/manusiakemos/tabalong-nettools',
-      },
-    ],
-    link: 'Baca kebijakan privasi',
-  },
-
-  faq: {
-    title: 'Pertanyaan umum',
-    items: [
-      {
-        q: 'Kenapa hasil Ping saya memakai TCP?',
-        a: 'Ping memakai ICMP bila sistem operasi mengizinkannya. Kalau ICMP tidak tersedia atau diblokir, Ping otomatis beralih ke TCP ping.',
-      },
-      {
-        q: 'Kenapa alamat MAC tidak muncul di iPhone atau Android?',
-        a: 'Alamat MAC hanya bisa dibaca dari tabel ARP di desktop. Di iOS dan Android, LAN Scan tetap menemukan perangkat lewat ping sweep, probe TCP, dan mDNS, tetapi tanpa alamat MAC.',
-      },
-      {
-        q: 'Kenapa LAN Scan di iPhone tidak menampilkan nama perangkat?',
-        a: 'Pencarian mDNS di iOS memerlukan izin jaringan multicast dari Apple. Tanpa izin itu, LAN Scan tetap berjalan tetapi tanpa nama dari mDNS.',
-      },
-      {
-        q: 'Apakah ada versi web?',
-        a: 'Tidak. Peramban tidak bisa mengirim paket ICMP atau membuka koneksi TCP mentah, jadi alat-alat ini berjalan sebagai aplikasi asli di perangkat Anda.',
-      },
-      {
-        q: 'Apakah aplikasi ini gratis?',
-        a: 'Ya. Semua fitur terbuka untuk semua orang, tanpa akun, tanpa versi Pro, dan tanpa pembelian dalam aplikasi.',
-      },
-      {
-        q: 'Boleh dipakai untuk memindai jaringan siapa saja?',
-        a: 'Tidak. Port Scan, LAN Scan, dan HTTP Benchmark hanya boleh dipakai pada jaringan dan server milik Anda sendiri, atau yang pemiliknya sudah memberi izin. Memindai jaringan pihak lain tanpa izin bisa melanggar hukum.',
-      },
-    ],
-    terms: 'Aturan pemakaian yang lengkap ada di halaman ',
-  },
-
+  tools,
+  features,
+  privacy,
+  faq,
   footer: {
     navLabel: 'Tautan situs',
     byline:
@@ -313,8 +363,8 @@ const id = {
       {
         heading: 'Situs web ini',
         paragraphs: [
-          'Situs ini tidak memasang cookie dan tidak memuat skrip analitik atau pelacak. Tema tampilan yang Anda pilih disimpan di penyimpanan lokal peramban Anda.',
-          'Situs ini di-host di Cloudflare. Setiap permintaan ke situs ini melewati jaringan Cloudflare, yang memproses data permintaan sesuai kebijakan privasinya sendiri.',
+          'Situs ini sendiri tidak memasang cookie dan tidak memuat skrip analitik atau pelacak. Tema tampilan yang Anda pilih disimpan di penyimpanan lokal peramban Anda.',
+          'Situs ini di-host di Cloudflare. Setiap permintaan ke situs ini melewati jaringan Cloudflare, yang dapat memasang cookie keamanan sendiri dan memproses data permintaan sesuai kebijakan privasinya.',
         ],
         list: [],
         links: [{ label: 'Kebijakan privasi Cloudflare', key: 'cloudflare' }],
@@ -423,5 +473,4 @@ const id = {
   },
 };
 
-export type Dictionary = typeof id;
 export default id;

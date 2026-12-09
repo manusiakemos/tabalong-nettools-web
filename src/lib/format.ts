@@ -2,7 +2,7 @@ import type { Lang } from '../i18n/index.ts';
 
 const locales: Record<Lang, string> = { id: 'id-ID', en: 'en-US' };
 
-/** File size in megabytes with one decimal: 11000000 -> "11 MB" / "11,0 MB". */
+/** File size in megabytes, with a decimal only when it matters: 11000000 -> "11 MB", 11500000 -> "11,5 MB" / "11.5 MB". */
 export function formatMb(bytes: number, lang: Lang): string {
   return `${new Intl.NumberFormat(locales[lang], { maximumFractionDigits: 1 }).format(bytes / 1_000_000)} MB`;
 }

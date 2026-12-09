@@ -235,14 +235,6 @@
   }
 }
 
-/* Brand moments only: app mark, hero media edge. */
-@utility spectrum-text {
-  background: var(--gradient-spectrum);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 /* The theme toggle needs JavaScript, so it stays hidden until the inline script runs. */
 @utility needs-js {
   display: none;

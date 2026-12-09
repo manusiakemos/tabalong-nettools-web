@@ -70,13 +70,25 @@ Penyiapan sekali:
 3. Jalankan deploy pertama: `gh workflow run deploy.yml -R manusiakemos/tabalong-nettools-web`. Situs langsung tersedia di alamat `workers.dev` milik Worker tersebut.
 4. Pasang domain di dashboard Cloudflare: Workers & Pages, `tabalong-nettools-web`, Settings, Domains & Routes, lalu tambahkan custom domain `nettools.tabalongkab.go.id`. Zona `tabalongkab.go.id` harus berada di akun yang sama; DNS dan sertifikatnya dibuat otomatis.
 
-Build ulang otomatis saat aplikasi merilis versi baru: workflow rilis aplikasi mengirim `repository_dispatch` ke repositori ini. Itu memakai secret `WEB_DEPLOY_PAT` di repositori aplikasi (token fine-grained dengan akses Contents ke repositori ini):
+Build ulang otomatis saat aplikasi merilis versi baru: job _Publish release_ di workflow rilis aplikasi mengirim `repository_dispatch` ke repositori ini. Itu memakai secret `WEB_DEPLOY_PAT` di repositori aplikasi, yaitu token fine-grained yang hanya boleh mengakses repositori ini dengan izin **Contents: Read and write**:
 
 ```sh
 gh secret set WEB_DEPLOY_PAT -R manusiakemos/tabalong-nettools
 ```
 
 Tanpa secret itu workflow rilis tetap jalan; hanya pemicu build ulang situsnya yang dilewati. Workflow _Deploy_ juga bisa dijalankan manual kapan saja.
+
+## Content Security Policy
+
+Situs mengirim CSP lewat tag `<meta>` yang dibuat Astro (`security.csp` di `astro.config.mjs`): skrip dan gaya inline diizinkan lewat hash sha256, bukan `'unsafe-inline'`, dan semua aset lain harus berasal dari situs ini. Arahan `frame-ancestors 'none'` tidak bisa lewat `<meta>`, jadi ia ada di `public/_headers` bersama `X-Frame-Options`.
+
+Astro menghitung hash untuk skrip dan gaya yang diprosesnya. Skrip yang disematkan sebagai teks mentah harus di-hash sendiri, seperti skrip tema di `src/layouts/Base.astro`:
+
+```astro
+Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(source).digest('base64')}`);
+```
+
+Kalau menambah skrip atau gaya inline, buka situs hasil build dan periksa konsol: ada pelanggaran CSP kalau muncul pesan "Refused to ...".
 
 ## Data unduhan
 

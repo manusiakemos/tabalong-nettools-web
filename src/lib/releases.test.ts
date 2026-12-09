@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fetchLatestRelease, parseRelease, type LatestRelease } from './releases.ts';
 
+const repo = 'manusiakemos/tabalong-nettools';
 const product = 'Tabalong NetTools';
+const download = `https://github.com/${repo}/releases/download/v0.1.0/`;
 
-const asset = (name: string, extra: Partial<Record<string, unknown>> = {}) => ({
+const asset = (name: string, extra: Record<string, unknown> = {}) => ({
   name,
-  browser_download_url: `https://github.com/manusiakemos/tabalong-nettools/releases/download/v0.1.0/${encodeURIComponent(name)}`,
+  browser_download_url: download + encodeURIComponent(name),
   size: 1024,
   ...extra,
 });
@@ -19,54 +21,77 @@ const releasePayload = () => ({
   draft: false,
   prerelease: false,
   published_at: '2026-12-09T05:00:00Z',
-  html_url: 'https://github.com/manusiakemos/tabalong-nettools/releases/tag/v0.1.0',
+  html_url: `https://github.com/${repo}/releases/tag/v0.1.0`,
   assets: [
     asset(`${product}.app.tar.gz`),
     asset(`${product}.app.tar.gz.sig`),
     asset(`${product}_0.1.0_aarch64.dmg`, { size: 11_000_000, digest: 'sha256:aa' }),
-    asset(`${product}_0.1.0_x64.dmg`, { size: 12_000_000 }),
-    asset(`${product}_0.1.0_x64-setup.exe`, { size: 13_000_000, digest: 'sha256:bb' }),
+    asset(`${product}_0.1.0_x64.dmg`, { size: 12_000_000, digest: null }),
+    asset(`${product}_0.1.0_x64-setup.exe`, { size: 13_000_000, digest: '' }),
     asset(`${product}_0.1.0_x64-setup.nsis.zip`),
     asset(`${product}_0.1.0_x64-setup.nsis.zip.sig`),
-    asset(`${product}_0.1.0_x64_en-US.msi`, { size: 14_000_000 }),
+    asset(`${product}_0.1.0_x64_en-US.msi`, { size: 14_000_000, digest: 'sha256:bb' }),
     asset('latest.json'),
   ],
 });
 
+/** The four installers of a parsed release, by name. */
+const picked = (payload: unknown) => {
+  const release = parseRelease(payload);
+  const name = (asset: { name: string } | null | undefined) => asset?.name ?? null;
+  return [
+    name(release?.macArm),
+    name(release?.macIntel),
+    name(release?.windowsSetup),
+    name(release?.windowsMsi),
+  ];
+};
+
 test('parseRelease picks the four desktop installers and skips updater files', () => {
   const release = parseRelease(releasePayload());
 
-  assert.deepEqual(
-    {
-      version: release?.version,
-      publishedAt: release?.publishedAt,
-      notesUrl: release?.notesUrl,
-      macArm: release?.macArm?.name,
-      macIntel: release?.macIntel?.name,
-      windowsSetup: release?.windowsSetup?.name,
-      windowsMsi: release?.windowsMsi?.name,
-    },
-    {
-      version: 'v0.1.0',
-      publishedAt: '2026-12-09T05:00:00Z',
-      notesUrl: 'https://github.com/manusiakemos/tabalong-nettools/releases/tag/v0.1.0',
-      macArm: `${product}_0.1.0_aarch64.dmg`,
-      macIntel: `${product}_0.1.0_x64.dmg`,
-      windowsSetup: `${product}_0.1.0_x64-setup.exe`,
-      windowsMsi: `${product}_0.1.0_x64_en-US.msi`,
-    },
-  );
+  assert.deepEqual(picked(releasePayload()), [
+    `${product}_0.1.0_aarch64.dmg`,
+    `${product}_0.1.0_x64.dmg`,
+    `${product}_0.1.0_x64-setup.exe`,
+    `${product}_0.1.0_x64_en-US.msi`,
+  ]);
+  assert.equal(release?.version, 'v0.1.0');
+  assert.equal(release?.publishedAt, '2026-12-09T05:00:00Z');
+  assert.equal(release?.notesUrl, `https://github.com/${repo}/releases/tag/v0.1.0`);
 });
 
 test('parseRelease keeps the download URL, size and checksum of an asset', () => {
-  const macArm = parseRelease(releasePayload())?.macArm;
-
-  assert.deepEqual(macArm, {
+  assert.deepEqual(parseRelease(releasePayload())?.macArm, {
     name: `${product}_0.1.0_aarch64.dmg`,
-    url: `https://github.com/manusiakemos/tabalong-nettools/releases/download/v0.1.0/${encodeURIComponent(`${product}_0.1.0_aarch64.dmg`)}`,
+    url: download + encodeURIComponent(`${product}_0.1.0_aarch64.dmg`),
     size: 11_000_000,
     digest: 'sha256:aa',
   });
+});
+
+test('parseRelease treats a missing, null or empty checksum the same way', () => {
+  const release = parseRelease(releasePayload());
+
+  assert.equal(release?.macArm?.digest, 'sha256:aa');
+  assert.equal(release?.macIntel?.digest, null);
+  assert.equal(release?.windowsSetup?.digest, null);
+  assert.equal(release?.windowsMsi?.digest, 'sha256:bb');
+});
+
+test('parseRelease accepts asset names with dots instead of spaces', () => {
+  const payload = releasePayload();
+  payload.assets = payload.assets.map((entry) => ({
+    ...entry,
+    name: entry.name.replaceAll(' ', '.'),
+  }));
+
+  assert.deepEqual(picked(payload), [
+    'Tabalong.NetTools_0.1.0_aarch64.dmg',
+    'Tabalong.NetTools_0.1.0_x64.dmg',
+    'Tabalong.NetTools_0.1.0_x64-setup.exe',
+    'Tabalong.NetTools_0.1.0_x64_en-US.msi',
+  ]);
 });
 
 test('parseRelease returns null for installers that are missing', () => {
@@ -74,43 +99,92 @@ test('parseRelease returns null for installers that are missing', () => {
 
   assert.ok(release);
   assert.equal(release.version, 'v0.1.0');
-  assert.equal(release.macArm, null);
-  assert.equal(release.macIntel, null);
-  assert.equal(release.windowsSetup, null);
-  assert.equal(release.windowsMsi, null);
+  assert.deepEqual(picked({ ...releasePayload(), assets: [] }), [null, null, null, null]);
+});
+
+test('parseRelease ignores assets with a malformed entry instead of failing', () => {
+  const good = asset(`${product}_0.1.0_aarch64.dmg`);
+
+  assert.deepEqual(
+    picked({
+      ...releasePayload(),
+      assets: [
+        {
+          name: `${product}_0.1.0_x64.dmg`,
+          browser_download_url: 'https://example.com/a',
+          size: 'big',
+        },
+        { name: `${product}_0.1.0_x64.dmg`, size: 1 },
+        { browser_download_url: 'https://example.com/c', size: 1 },
+        good,
+      ],
+    }),
+    [`${product}_0.1.0_aarch64.dmg`, null, null, null],
+  );
+});
+
+test('parseRelease takes the first of several candidates for a slot', () => {
+  const payload = releasePayload();
+  payload.assets = [
+    asset(`${product}_0.1.0_unsigned_aarch64.dmg`),
+    asset(`${product}_0.1.0_aarch64.dmg`),
+  ];
+
+  assert.equal(parseRelease(payload)?.macArm?.name, `${product}_0.1.0_unsigned_aarch64.dmg`);
 });
 
 test('parseRelease uses a universal build for both Macs', () => {
-  const release = parseRelease({
-    ...releasePayload(),
-    assets: [asset(`${product}_0.1.0_universal.dmg`)],
-  });
+  const payload = { ...releasePayload(), assets: [asset(`${product}_0.1.0_universal.dmg`)] };
 
-  assert.equal(release?.macArm?.name, `${product}_0.1.0_universal.dmg`);
-  assert.equal(release?.macIntel?.name, `${product}_0.1.0_universal.dmg`);
+  assert.equal(parseRelease(payload)?.macArm?.name, `${product}_0.1.0_universal.dmg`);
+  assert.equal(parseRelease(payload)?.macIntel?.name, `${product}_0.1.0_universal.dmg`);
+});
+
+test('parseRelease only offers 64-bit Windows installers', () => {
+  const arm64 = {
+    ...releasePayload(),
+    assets: [asset(`${product}_0.1.0_arm64-setup.exe`), asset(`${product}_0.1.0_arm64_en-US.msi`)],
+  };
+
+  assert.deepEqual(picked(releasePayload()).slice(2), [
+    `${product}_0.1.0_x64-setup.exe`,
+    `${product}_0.1.0_x64_en-US.msi`,
+  ]);
+  assert.deepEqual(picked(arm64).slice(2), [null, null]);
+});
+
+test('parseRelease keeps a null publication date as null', () => {
+  assert.equal(parseRelease({ ...releasePayload(), published_at: null })?.publishedAt, null);
 });
 
 test('parseRelease returns null for anything that is not a release', () => {
   assert.equal(parseRelease(null), null);
   assert.equal(parseRelease({ message: 'Not Found' }), null);
   assert.equal(parseRelease([{ tag_name: 'v0.1.0' }]), null);
+  assert.equal(parseRelease({ ...releasePayload(), assets: 'none' }), null);
 });
 
-/** A fetch stand-in that answers with one canned response. */
+/** A fetch stand-in that answers each path with one canned response. */
 const fetchAnswering =
-  (status: number, body: unknown, calls: { url: string; authorized?: string }[] = []) =>
+  (
+    answers: Record<string, { status: number; body: unknown }>,
+    calls: { url: string; authorized?: string }[] = [],
+  ) =>
   async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    const url = new URL(String(input));
+    const path = url.pathname.replace(`/repos/${repo}`, '');
     calls.push({
       url: String(input),
       authorized: (init?.headers as Record<string, string> | undefined)?.Authorization,
     });
-    return new Response(JSON.stringify(body), { status });
+    const answer = answers[path] ?? { status: 404, body: { message: 'Not Found' } };
+    return new Response(JSON.stringify(answer.body), { status: answer.status });
   };
 
 test('fetchLatestRelease reports "none" when the app has no release yet', async () => {
   const result: LatestRelease = await fetchLatestRelease({
-    repo: 'manusiakemos/tabalong-nettools',
-    fetch: fetchAnswering(404, { message: 'Not Found' }),
+    repo,
+    fetch: fetchAnswering({ '': { status: 200, body: { full_name: repo } } }),
   });
 
   assert.deepEqual(result, { state: 'none' });
@@ -119,9 +193,9 @@ test('fetchLatestRelease reports "none" when the app has no release yet', async 
 test('fetchLatestRelease returns the parsed release and sends the token', async () => {
   const calls: { url: string; authorized?: string }[] = [];
   const result = await fetchLatestRelease({
-    repo: 'manusiakemos/tabalong-nettools',
+    repo,
     token: 'secret-token',
-    fetch: fetchAnswering(200, releasePayload(), calls),
+    fetch: fetchAnswering({ '/releases/latest': { status: 200, body: releasePayload() } }, calls),
   });
 
   assert.equal(result.state, 'found');
@@ -131,7 +205,7 @@ test('fetchLatestRelease returns the parsed release and sends the token', async 
   );
   assert.deepEqual(calls, [
     {
-      url: 'https://api.github.com/repos/manusiakemos/tabalong-nettools/releases/latest',
+      url: `https://api.github.com/repos/${repo}/releases/latest`,
       authorized: 'Bearer secret-token',
     },
   ]);
@@ -140,8 +214,8 @@ test('fetchLatestRelease returns the parsed release and sends the token', async 
 test('fetchLatestRelease omits the Authorization header without a token', async () => {
   const calls: { url: string; authorized?: string }[] = [];
   await fetchLatestRelease({
-    repo: 'manusiakemos/tabalong-nettools',
-    fetch: fetchAnswering(404, { message: 'Not Found' }, calls),
+    repo,
+    fetch: fetchAnswering({ '': { status: 200, body: {} } }, calls),
   });
 
   assert.equal(calls[0]?.authorized, undefined);
@@ -150,16 +224,37 @@ test('fetchLatestRelease omits the Authorization header without a token', async 
 test('fetchLatestRelease fails loudly on errors other than 404', async () => {
   await assert.rejects(
     fetchLatestRelease({
-      repo: 'manusiakemos/tabalong-nettools',
-      fetch: fetchAnswering(403, { message: 'API rate limit exceeded' }),
+      repo,
+      fetch: fetchAnswering({
+        '/releases/latest': { status: 403, body: { message: 'API rate limit exceeded' } },
+      }),
     }),
     /403/,
   );
   await assert.rejects(
     fetchLatestRelease({
-      repo: 'manusiakemos/tabalong-nettools',
-      fetch: fetchAnswering(200, { unexpected: true }),
+      repo,
+      fetch: fetchAnswering({ '/releases/latest': { status: 200, body: { unexpected: true } } }),
     }),
     /unexpected shape/,
+  );
+});
+
+test('fetchLatestRelease tells a missing repository apart from a missing release', async () => {
+  await assert.rejects(
+    fetchLatestRelease({ repo, fetch: fetchAnswering({}) }),
+    /no repository named/,
+  );
+});
+
+test('fetchLatestRelease passes on a network failure', async () => {
+  await assert.rejects(
+    fetchLatestRelease({
+      repo,
+      fetch: async () => {
+        throw new TypeError('fetch failed');
+      },
+    }),
+    /fetch failed/,
   );
 });

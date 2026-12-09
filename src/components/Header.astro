@@ -14,7 +14,7 @@ const { lang, route } = Astro.props;
 const t = useDictionary(lang);
 const other = otherLang(lang);
 const current = (name: RouteName) => (route === name ? 'page' : undefined);
-// The tool list lives on the home page, below the fold.
+// The tool list is a section of the home page; on the home page itself a fragment is enough.
 const toolsHref = route === 'home' ? '#alat' : `${pathFor('home', lang).replace(/\/$/, '')}/#alat`;
 ---
 
@@ -30,7 +30,7 @@ const toolsHref = route === 'home' ? '#alat' : `${pathFor('home', lang).replace(
         <a
           class="btn btn-text hidden md:inline-flex"
           href={toolsHref}
-          aria-current={current('home')}>{t.nav.tools}</a
+          aria-current={route === 'home' ? 'location' : undefined}>{t.nav.tools}</a
         >
         <a
           class="btn btn-text hidden md:inline-flex"

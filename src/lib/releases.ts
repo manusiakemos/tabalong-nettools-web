@@ -21,12 +21,13 @@ export interface ReleaseAsset {
 export interface DesktopRelease {
   /** Tag name, for example "v0.1.0" */
   version: string;
-  /** ISO 8601 date */
-  publishedAt: string;
+  /** ISO 8601 date, or null for a draft (which `releases/latest` never returns) */
+  publishedAt: string | null;
   /** GitHub page of the release, with its notes */
   notesUrl: string;
   macArm: ReleaseAsset | null;
   macIntel: ReleaseAsset | null;
+  /** The 64-bit Windows installers; the app ships no other Windows architecture. */
   windowsSetup: ReleaseAsset | null;
   windowsMsi: ReleaseAsset | null;
 }
@@ -40,8 +41,23 @@ export interface FetchReleaseOptions {
   fetch?: typeof fetch;
 }
 
-/** The parts of `GET /repos/{owner}/{repo}/releases/latest` that are read here. */
-interface GitHubAsset {
+const ARM = ['aarch64', 'arm64'];
+const X64 = ['x64', 'x86_64'];
+const UNIVERSAL = ['universal'];
+const TIMEOUT_MS = 15_000;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+/** The parts of a release asset that are read here, each checked because one bad entry must not break the page. */
+const isAsset = (value: unknown): value is ReleaseAssetSource =>
+  isRecord(value) &&
+  typeof value.name === 'string' &&
+  value.name.length > 0 &&
+  typeof value.browser_download_url === 'string' &&
+  typeof value.size === 'number';
+
+interface ReleaseAssetSource {
   name: string;
   browser_download_url: string;
   size: number;
@@ -52,27 +68,17 @@ interface GitHubRelease {
   tag_name: string;
   published_at: string | null;
   html_url: string;
-  assets: GitHubAsset[];
+  assets: unknown[];
 }
 
-const ARM = ['aarch64', 'arm64'];
-const X86 = ['x64', 'x86_64', 'i386'];
-const UNIVERSAL = ['universal'];
+const isGitHubRelease = (value: unknown): value is GitHubRelease =>
+  isRecord(value) &&
+  typeof value.tag_name === 'string' &&
+  typeof value.html_url === 'string' &&
+  (typeof value.published_at === 'string' || value.published_at === null) &&
+  Array.isArray(value.assets);
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-const isGitHubRelease = (value: unknown): value is GitHubRelease => {
-  if (!isRecord(value)) return false;
-  return (
-    typeof value.tag_name === 'string' &&
-    typeof value.html_url === 'string' &&
-    (typeof value.published_at === 'string' || value.published_at === null) &&
-    Array.isArray(value.assets)
-  );
-};
-
-const toAsset = (asset: GitHubAsset): ReleaseAsset => ({
+const toAsset = (asset: ReleaseAssetSource): ReleaseAsset => ({
   name: asset.name,
   url: asset.browser_download_url,
   size: asset.size,
@@ -81,33 +87,39 @@ const toAsset = (asset: GitHubAsset): ReleaseAsset => ({
 
 const first = <T>(items: T[]): T | null => items[0] ?? null;
 
-/** Architecture part of a Tauri bundle name: "App_0.1.0_aarch64.dmg" -> "aarch64". */
-const archOf = (name: string): string => /_([^_.]+)\.[a-z]+$/i.exec(name)?.[1]?.toLowerCase() ?? '';
+/** The architecture a bundle name mentions: "App_0.1.0_aarch64.dmg" -> "aarch64", "App_0.1.0_x64_en-US.msi" -> "x64". */
+const ARCH = /(?:^|_)(aarch64|arm64|x86_64|x64|i386|universal)(?=_|\.|-)/i;
+const archOf = (name: string): string => ARCH.exec(name)?.[1]?.toLowerCase() ?? '';
 
-/** The first `.dmg` built for one of the given architectures. */
-const dmgFor = (assets: ReleaseAsset[], archs: string[]): ReleaseAsset | null =>
+/** The first asset whose name ends in `extension` and that is built for one of the given architectures. */
+const bundleFor = (
+  assets: ReleaseAsset[],
+  extension: string,
+  archs: string[],
+): ReleaseAsset | null =>
   first(
     assets.filter(
-      (asset) => asset.name.toLowerCase().endsWith('.dmg') && archs.includes(archOf(asset.name)),
+      (asset) => asset.name.toLowerCase().endsWith(extension) && archs.includes(archOf(asset.name)),
     ),
   );
 
 /**
- * Picks the desktop installers out of a GitHub release payload.
- * Returns null when the payload is not a release.
+ * Picks the desktop installers out of a GitHub release payload and ignores
+ * everything else in it (updater archives, signatures, `latest.json`, malformed
+ * entries). Returns null when the payload is not a release.
  */
 export function parseRelease(payload: unknown): DesktopRelease | null {
   if (!isGitHubRelease(payload)) return null;
-  const assets = payload.assets.map(toAsset);
+  const assets = payload.assets.filter(isAsset).map(toAsset);
   return {
     version: payload.tag_name,
-    publishedAt: payload.published_at ?? '',
+    publishedAt: payload.published_at,
     notesUrl: payload.html_url,
     // A universal build serves both Mac architectures.
-    macArm: dmgFor(assets, ARM) ?? dmgFor(assets, UNIVERSAL),
-    macIntel: dmgFor(assets, X86) ?? dmgFor(assets, UNIVERSAL),
-    windowsSetup: first(assets.filter((asset) => /-setup\.exe$/i.test(asset.name))),
-    windowsMsi: first(assets.filter((asset) => /\.msi$/i.test(asset.name))),
+    macArm: bundleFor(assets, '.dmg', ARM) ?? bundleFor(assets, '.dmg', UNIVERSAL),
+    macIntel: bundleFor(assets, '.dmg', X64) ?? bundleFor(assets, '.dmg', UNIVERSAL),
+    windowsSetup: bundleFor(assets, '-setup.exe', X64),
+    windowsMsi: bundleFor(assets, '.msi', X64),
   };
 }
 
@@ -117,24 +129,40 @@ export function parseRelease(payload: unknown): DesktopRelease | null {
  */
 export async function fetchLatestRelease(options: FetchReleaseOptions): Promise<LatestRelease> {
   const doFetch = options.fetch ?? fetch;
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28',
+  const request = (path: string) => {
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+    if (options.token) headers.Authorization = `Bearer ${options.token}`;
+    return doFetch(`https://api.github.com/repos/${options.repo}${path}`, {
+      headers,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
   };
-  if (options.token) headers.Authorization = `Bearer ${options.token}`;
+  const expectOk = async (response: Response, what: string): Promise<unknown> => {
+    if (!response.ok) {
+      throw new Error(
+        `Could not read ${what} of ${options.repo} from GitHub ` +
+          `(${response.status} ${response.statusText}). Set GITHUB_TOKEN if the anonymous rate limit was hit.`,
+      );
+    }
+    return response.json();
+  };
 
-  const response = await doFetch(`https://api.github.com/repos/${options.repo}/releases/latest`, {
-    headers,
-  });
-  if (response.status === 404) return { state: 'none' };
-  if (!response.ok) {
-    throw new Error(
-      `Could not read the latest release of ${options.repo} from GitHub ` +
-        `(${response.status} ${response.statusText}). Set GITHUB_TOKEN if the anonymous rate limit was hit.`,
-    );
+  const response = await request('/releases/latest');
+  if (response.status === 404) {
+    // The same answer comes back for a repository that was renamed or made private.
+    const repo = await request('');
+    if (repo.status === 404) {
+      throw new Error(
+        `GitHub reports no repository named ${options.repo}; check APP_REPO in src/lib/site.ts.`,
+      );
+    }
+    return { state: 'none' };
   }
 
-  const release = parseRelease(await response.json());
+  const release = parseRelease(await expectOk(response, 'the latest release'));
   if (!release)
     throw new Error(
       `GitHub returned the latest release of ${options.repo} in an unexpected shape.`,
@@ -144,8 +172,13 @@ export async function fetchLatestRelease(options: FetchReleaseOptions): Promise<
 
 let cached: Promise<LatestRelease> | undefined;
 
-/** Calls GitHub once per build and reuses the result for every page. */
+/** Calls GitHub once per build and reuses the result for every page. A failed call is not cached. */
 export function getLatestRelease(): Promise<LatestRelease> {
-  cached ??= fetchLatestRelease({ repo: APP_REPO, token: process.env.GITHUB_TOKEN, fetch });
+  cached ??= fetchLatestRelease({ repo: APP_REPO, token: process.env.GITHUB_TOKEN }).catch(
+    (error: unknown) => {
+      cached = undefined;
+      throw error;
+    },
+  );
   return cached;
 }

@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import { pageTitle, useDictionary, type Lang } from '../i18n';
-import { formatDate, formatMb } from '../lib/format.ts';
-import { getLatestRelease, type ReleaseAsset } from '../lib/releases.ts';
+import { formatDate } from '../lib/format.ts';
+import { installerRows, releaseChecksums } from '../lib/downloads.ts';
+import { getLatestRelease } from '../lib/releases.ts';
 import FileRows from '../components/FileRows.astro';
 import { APP_RELEASES_URL, APP_REPO_URL, STORE_URLS } from '../lib/site.ts';
 import Check from '@lucide/astro/icons/check';
@@ -13,57 +14,13 @@ interface Props {
   lang: Lang;
 }
 
-/** A downloadable file, or null while the release that should contain it is not out. */
-interface File {
-  href: string;
-  size: string;
-}
-
-interface Row {
-  label: string;
-  kind: string;
-  file: File | null;
-}
-
 const { lang } = Astro.props;
 const t = useDictionary(lang);
 const d = t.download;
 const latest = await getLatestRelease();
 const release = latest.state === 'found' ? latest.release : null;
-
-const file = (asset: ReleaseAsset | null): File | null =>
-  asset ? { href: asset.url, size: formatMb(asset.size, lang) } : null;
-
-const macos: Row[] = [
-  {
-    label: d.platforms.macos.arm,
-    kind: d.platforms.macos.kind,
-    file: file(release?.macArm ?? null),
-  },
-  {
-    label: d.platforms.macos.intel,
-    kind: d.platforms.macos.kind,
-    file: file(release?.macIntel ?? null),
-  },
-];
-const windows: Row[] = [
-  {
-    label: d.platforms.windows.setup,
-    kind: d.platforms.windows.kindExe,
-    file: file(release?.windowsSetup ?? null),
-  },
-  {
-    label: d.platforms.windows.msi,
-    kind: d.platforms.windows.kindMsi,
-    file: file(release?.windowsMsi ?? null),
-  },
-];
-const checksums = [
-  release?.macArm,
-  release?.macIntel,
-  release?.windowsSetup,
-  release?.windowsMsi,
-].filter((asset): asset is ReleaseAsset => Boolean(asset?.digest));
+const rows = installerRows(release, d.platforms, lang);
+const checksums = releaseChecksums(release);
 ---
 
 <Base lang={lang} route="download" title={pageTitle(d.title, lang)} description={d.intro}>
@@ -77,10 +34,14 @@ const checksums = [
           <span class="font-medium">
             {d.latest}: {release.version}
           </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {d.published} {formatDate(release.publishedAt, lang)}
-          </span>
+          {release.publishedAt && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                {d.published} {formatDate(release.publishedAt, lang)}
+              </span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <a class="link" href={release.notesUrl}>
             {d.notes}
@@ -108,7 +69,12 @@ const checksums = [
         </p>
         <h2 class="text-xl">{d.platforms.macos.name}</h2>
         <p class="text-on-surface-variant mt-1 text-sm">{d.platforms.macos.requirement}</p>
-        <FileRows rows={macos} unavailable={d.unavailable} get={d.get} />
+        <FileRows
+          platform={d.platforms.macos.name}
+          rows={rows.macos}
+          unavailable={d.unavailable}
+          get={d.get}
+        />
       </article>
 
       <article class="panel p-6 md:p-8" data-platform="windows">
@@ -118,7 +84,12 @@ const checksums = [
         </p>
         <h2 class="text-xl">{d.platforms.windows.name}</h2>
         <p class="text-on-surface-variant mt-1 text-sm">{d.platforms.windows.requirement}</p>
-        <FileRows rows={windows} unavailable={d.unavailable} get={d.get} />
+        <FileRows
+          platform={d.platforms.windows.name}
+          rows={rows.windows}
+          unavailable={d.unavailable}
+          get={d.get}
+        />
       </article>
 
       <article class="panel p-6 md:p-8" data-platform="ios">
@@ -178,11 +149,11 @@ const checksums = [
           <div class="pb-6 text-sm">
             <p class="text-on-surface-variant max-w-prose">{d.checksumHelp}</p>
             <ul class="mt-4 flex flex-col gap-4">
-              {checksums.map((asset) => (
+              {checksums.map((checksum) => (
                 <li class="flex flex-col gap-1">
-                  <p class="font-medium">{asset.name}</p>
+                  <p class="font-medium">{checksum.name}</p>
                   <code class="text-on-surface-variant font-mono text-xs break-all">
-                    {asset.digest}
+                    {checksum.sha256}
                   </code>
                 </li>
               ))}
@@ -233,14 +204,14 @@ const checksums = [
   // without this; it only tells most visitors which card is theirs.
   // `userAgentData` is Chrome-only, so it is not in TypeScript's DOM types.
   const { userAgentData } = navigator as Navigator & { userAgentData?: { platform?: string } };
-  const platform = userAgentData?.platform ?? navigator.userAgent;
+  const platform = userAgentData?.platform || navigator.userAgent;
   // iPadOS reports itself as a Mac.
   const iPad = /mac/i.test(platform) && navigator.maxTouchPoints > 1;
   const current = /android/i.test(platform)
     ? 'android'
     : iPad || /iphone|ipad|ipod/i.test(platform)
       ? 'ios'
-      : /win/i.test(platform)
+      : /windows/i.test(platform)
         ? 'windows'
         : /mac/i.test(platform)
           ? 'macos'

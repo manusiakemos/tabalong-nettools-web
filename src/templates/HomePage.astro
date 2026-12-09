@@ -1,8 +1,8 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { pathFor, useDictionary, type Lang } from '../i18n';
-import { STORE_URLS } from '../lib/site.ts';
+import { pathFor, useDictionary, type Lang, type ToolKey } from '../i18n';
+import { linkUrl, STORE_URLS } from '../lib/site.ts';
 import Activity from '@lucide/astro/icons/activity';
 import Check from '@lucide/astro/icons/check';
 import ChevronDown from '@lucide/astro/icons/chevron-down';
@@ -35,11 +35,13 @@ const toolIcons = {
   telnet: SquareTerminal,
   lanscan: Network,
   httpbench: Gauge,
-} as const;
+} satisfies Record<ToolKey, typeof Activity>;
 
 const screenshots = { ping: appPing, portscan: appPortscan, compact: appCompact } as const;
 
 const hasStores = Boolean(STORE_URLS.ios && STORE_URLS.android);
+// A sentence such as 'Aturan ... di halaman {terms}.' is split around the link.
+const [faqBefore, faqAfter = ''] = t.faq.terms.split('{terms}');
 const primaryLabel = hasStores ? t.nav.download : t.hero.primary;
 ---
 
@@ -95,7 +97,7 @@ const primaryLabel = hasStores ? t.nav.download : t.hero.primary;
       >
         {
           t.tools.items.map((tool) => {
-            const Icon = toolIcons[tool.key as keyof typeof toolIcons];
+            const Icon = toolIcons[tool.key];
             return (
               <li class="flex items-start gap-4 px-5 py-4 sm:px-6">
                 <span
@@ -210,15 +212,14 @@ const primaryLabel = hasStores ? t.nav.download : t.hero.primary;
             <div class="border-t border-[var(--outline)] pt-4">
               <dt class="font-medium">{fact.term}</dt>
               <dd class="mt-1 text-sm text-[var(--inverse-on-surface-variant)]">
-                {fact.href ? (
+                {fact.detail}
+                {fact.link && (
                   <>
-                    {fact.detail}{' '}
-                    <a class="link link-inverse" href={fact.href}>
-                      {fact.href.replace('https://', '')}
+                    {' '}
+                    <a class="link link-inverse" href={linkUrl[fact.link]}>
+                      {linkUrl[fact.link].replace('https://', '')}
                     </a>
                   </>
-                ) : (
-                  fact.detail
                 )}
               </dd>
             </div>
@@ -245,10 +246,11 @@ const primaryLabel = hasStores ? t.nav.download : t.hero.primary;
           ))
         }
         <p class="text-on-surface-variant max-w-prose pt-6">
-          {t.faq.terms}
+          {faqBefore}
           <a class="link" href={pathFor('terms', lang)}>
             {t.footer.terms}
           </a>
+          {faqAfter}
         </p>
       </div>
     </div>

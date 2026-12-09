@@ -1,11 +1,11 @@
-import type { LegalLinkKey, LegalDoc, LegalSection } from './id';
-import type id from './id';
-import en from './en';
+import type { LegalDoc, LegalLinkKey, LegalSection, ToolKey } from './id';
 import idDictionary from './id';
+import en from './en';
 
-export type { LegalLinkKey, LegalDoc, LegalSection };
+export type { LegalDoc, LegalLinkKey, LegalSection, ToolKey };
 
-export type Dictionary = typeof id;
+/** The Indonesian dictionary's shape, which every other language must match. */
+export type Dictionary = typeof idDictionary;
 export type Lang = 'id' | 'en';
 
 export const languages: Record<Lang, string> = { id: 'Bahasa Indonesia', en: 'English' };
@@ -17,7 +17,7 @@ export const useDictionary = (lang: Lang): Dictionary => dictionaries[lang];
 /** The other language, for the language switch link. */
 export const otherLang = (lang: Lang): Lang => (lang === 'id' ? 'en' : 'id');
 
-/** BCP 47 tags used by og:locale and hreflang. */
+/** Language tags for og:locale. hreflang uses the plain `id` and `en`. */
 export const localeTag: Record<Lang, string> = { id: 'id_ID', en: 'en_US' };
 
 /**

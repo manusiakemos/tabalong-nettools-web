@@ -2,8 +2,6 @@ import type id from './id';
 
 /** English. Its type is the Indonesian dictionary, so the two cannot drift apart. */
 const en: typeof id = {
-  lang: { name: 'English' },
-
   meta: {
     siteName: 'Tabalong NetTools',
     title: 'Tabalong NetTools: network diagnostic tools',
@@ -120,7 +118,7 @@ const en: typeof id = {
       {
         term: 'Open source',
         detail: 'MIT license. All of the code can be inspected and audited on',
-        href: 'https://github.com/manusiakemos/tabalong-nettools',
+        link: 'appRepo',
       },
     ],
     link: 'Read the privacy policy',
@@ -154,7 +152,7 @@ const en: typeof id = {
         a: 'No. Port Scan, LAN Scan, and HTTP Benchmark may only be used on networks and servers you own, or whose owner has given you permission. Scanning someone else’s network without permission may be illegal.',
       },
     ],
-    terms: 'The full rules are on the ',
+    terms: 'The full rules are on the {terms} page.',
   },
 
   footer: {
@@ -262,8 +260,8 @@ const en: typeof id = {
       {
         heading: 'This website',
         paragraphs: [
-          'This website sets no cookies and loads no analytics or tracking scripts. The theme you pick is stored in your browser’s local storage.',
-          'This website is hosted on Cloudflare. Every request to it passes through the Cloudflare network, which processes request data under its own privacy policy.',
+          'The site itself sets no cookies and loads no analytics or tracking scripts. The theme you pick is stored in your browser’s local storage.',
+          'This website is hosted on Cloudflare. Every request to it passes through the Cloudflare network, which may set its own security cookies and processes request data under its own privacy policy.',
         ],
         list: [],
         links: [{ label: 'Cloudflare privacy policy', key: 'cloudflare' }],

@@ -7,7 +7,7 @@ interface Props {
   description: string;
   /** Canonical path of this page; leave out on the 404 page. */
   path?: string;
-  /** Same page in every language: `[lang, path]` pairs. Leave out on the 404 page. */
+  /** The same page in every language. Leave out on the 404 page. */
   alternates?: { lang: Lang; path: string }[];
 }
 

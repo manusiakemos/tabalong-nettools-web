@@ -1,29 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { pageTitle, useDictionary, type Lang, type LegalLinkKey } from '../i18n';
+import { pageTitle, useDictionary, type Lang } from '../i18n';
 import { formatDate } from '../lib/format.ts';
-import {
-  APP_ISSUES_URL,
-  APP_LICENSE_URL,
-  APP_REPO_URL,
-  CLOUDFLARE_PRIVACY_URL,
-  LEGAL_UPDATED,
-  WEB_REPO_URL,
-} from '../lib/site.ts';
+import { LEGAL_UPDATED, linkUrl } from '../lib/site.ts';
 import ExternalLink from '@lucide/astro/icons/external-link';
 
 interface Props {
   lang: Lang;
   route: 'privacy' | 'terms';
 }
-
-const linkUrls: Record<LegalLinkKey, string> = {
-  cloudflare: CLOUDFLARE_PRIVACY_URL,
-  webRepo: WEB_REPO_URL,
-  issues: APP_ISSUES_URL,
-  appRepo: APP_REPO_URL,
-  license: APP_LICENSE_URL,
-};
 
 const { lang, route } = Astro.props;
 const t = useDictionary(lang);
@@ -57,7 +42,7 @@ const doc = route === 'privacy' ? t.privacyPolicy : t.terms;
                   <li>
                     <a
                       class="link inline-flex min-h-11 items-center gap-1 md:min-h-0"
-                      href={linkUrls[link.key]}
+                      href={linkUrl[link.key]}
                     >
                       {link.label}
                       <ExternalLink size={14} aria-hidden="true" />
