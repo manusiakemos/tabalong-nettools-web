@@ -49,7 +49,12 @@
  * - --link-strong: the Antigravity link blue (#1a73e8) falls below WCAG AA on
  *   container surfaces and in dark mode, so inline links use a darker blue in
  *   light mode and a lighter one in dark mode (both measured above 8:1).
- * - --inverse-on-surface-variant: secondary text for the inverse band.
+ * - --band-*: the privacy band. Inverse in light mode; in dark mode a raised
+ *   surface, because the inverse there is a full-width white slab.
+ * - --spectrum-sky / --spectrum-violet: the two spectrum colours that only
+ *   exist inside the tokens.css gradients, named for the hero particles.
+ * - --glass: the hero text panel over the particles (text stays above 6.5:1
+ *   even with a particle directly behind it).
  */
 :root {
   /*
@@ -63,11 +68,22 @@
     sans-serif;
   --font-mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, monospace;
   --link-strong: #0b57d0;
-  --inverse-on-surface-variant: var(--grey-300);
+  --band: var(--inverse-surface);
+  --on-band: var(--inverse-on-surface);
+  --on-band-variant: var(--grey-300);
+  --band-outline: rgba(var(--grey-50-rgb), 0.16);
+  --spectrum-sky: #4fa3ff;
+  --spectrum-violet: #c58af9;
+  --glass: color-mix(in srgb, var(--surface) 82%, transparent);
+  --particle-alpha: 0.55;
 }
 [data-theme='dark'] {
   --link-strong: #8ab4f8;
-  --inverse-on-surface-variant: var(--grey-800);
+  --band: var(--surface-container-high);
+  --on-band: var(--on-surface);
+  --on-band-variant: var(--on-surface-variant);
+  --band-outline: var(--outline);
+  --particle-alpha: 0.7;
 }
 
 /* Semantic colours point at variables, so they follow the active theme. */
@@ -85,9 +101,10 @@
   --color-on-primary: var(--on-primary);
   --color-secondary: var(--secondary);
   --color-secondary-hover: var(--secondary-hover);
-  --color-inverse-surface: var(--inverse-surface);
-  --color-inverse-on-surface: var(--inverse-on-surface);
-  --color-inverse-on-surface-variant: var(--inverse-on-surface-variant);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --color-on-band-variant: var(--on-band-variant);
+  --color-band-outline: var(--band-outline);
   --color-link: var(--link-strong);
   --color-accent-blue: var(--accent-blue);
 }
@@ -102,6 +119,12 @@
     sans-serif;
   --font-mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-weight-ui: 450;
+
+  /* Material 3 window size classes, as in the app: compact < 600 <= medium < 840 <= expanded < 1200 <= large. */
+  --breakpoint-*: initial;
+  --breakpoint-medium: 37.5rem;
+  --breakpoint-expanded: 52.5rem;
+  --breakpoint-large: 75rem;
 
   --text-xs: 0.78125rem;
   --text-xs--line-height: 0.96875rem;
@@ -170,6 +193,8 @@
     text-size-adjust: 100%;
     background-color: var(--surface);
     color-scheme: light;
+    /* Anchors and focused elements land below the sticky header (WCAG 2.4.11). */
+    scroll-padding-top: calc(var(--nav-height) + 1rem);
     transition: background-color var(--duration-base) var(--ease-out-quart);
   }
   html[data-theme='dark'] {
@@ -181,6 +206,7 @@
     color: var(--on-surface);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
+    letter-spacing: var(--text-base--letter-spacing);
     font-weight: var(--weight-regular);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -205,9 +231,17 @@
   .link:hover {
     text-decoration-color: var(--link-strong);
   }
-  /* A link inside a sentence keeps its line height but gets a 44 px tall hit area. */
-  .link:not(.inline-flex) {
-    padding-block: 0.6875rem;
+  /* Links on the privacy band: the band's text colour, underline from the same colour. */
+  .link-band {
+    color: var(--on-band);
+    text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+  }
+  .link-band:hover {
+    text-decoration-color: currentColor;
+  }
+  /* <main> takes focus from the skip link only; it is not a control, so no ring. */
+  main:focus {
+    outline: none;
   }
   :focus-visible {
     outline: 2px solid var(--accent-blue);
@@ -245,7 +279,34 @@
   }
 }
 
-/* The theme toggle needs JavaScript, so it stays hidden until the inline script runs. */
+/*
+ * Material 3 state layer driven by Antigravity --state-* tokens, as in the app
+ * (net-tools/app/src/style.css). It overlays hover / pressed / focus.
+ */
+@utility state-layer {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: transparent;
+    transition: background-color var(--duration-fast) var(--ease-out-quad);
+  }
+  &:hover::after {
+    background: var(--state-hover);
+  }
+  &:active::after {
+    background: var(--state-pressed);
+  }
+  &:focus-visible::after {
+    background: var(--state-focus);
+  }
+}
+
+/* Controls that need JavaScript stay hidden until the inline theme script runs. */
 @utility needs-js {
   display: none;
 }
@@ -253,7 +314,11 @@ html.js .needs-js {
   display: inline-flex;
 }
 
-/* Each theme shows its own half of a pair (.only-light / .only-dark). */
+/* Each theme shows its own half of a pair (.only-light / .only-dark). Without
+   JavaScript no theme is set and the page is light, so only the light half shows. */
+html:not([data-theme]) .only-dark {
+  display: none;
+}
 [data-theme='light'] .only-dark {
   display: none;
 }
@@ -318,9 +383,13 @@ html.js .needs-js {
     padding: 0 1rem;
     font-size: var(--text-sm);
   }
-  .btn-icon {
+  /* Two classes, so it beats the padding of a variant (.btn-text) declared later. */
+  .btn.btn-icon {
     width: var(--h);
     padding: 0;
+  }
+  .btn svg {
+    flex-shrink: 0;
   }
   .btn-primary {
     background: var(--primary);
@@ -353,12 +422,10 @@ html.js .needs-js {
     color: var(--on-surface);
     font-weight: var(--weight-medium);
   }
-  .btn-inverse {
-    background: var(--inverse-on-surface);
-    color: var(--inverse-surface);
-  }
-  .btn-inverse:hover {
-    opacity: 0.86;
+  /* The privacy band's one action: the band's text colour as the fill. */
+  .btn-band {
+    background: var(--on-band);
+    color: var(--band);
   }
 
   /* Sticky top bar (Antigravity .topbar): blur on this one element only, to keep content visible under the bar. */
@@ -389,16 +456,127 @@ html.js .needs-js {
     border-radius: var(--radius-sm);
   }
 
-  /* Media card whose edge lets the brand spectrum through (Antigravity .glow) */
+  /*
+   * Antigravity .glow: the conic spectrum sits behind a blurred
+   * --surface-container panel, so it shows only as soft light at the edge.
+   * The screenshot floats on top in a .shot frame.
+   */
   .glow {
     position: relative;
     isolation: isolate;
+    overflow: hidden;
     border-radius: var(--radius-xl);
     background: var(--gradient-glow);
-    padding: 0.5rem;
+    padding: 2.5rem;
   }
-  .glow > * {
-    border-radius: calc(var(--radius-xl) - 0.5rem);
+  .glow::after {
+    content: '';
+    position: absolute;
+    inset: 0.875rem;
+    z-index: -1;
+    border-radius: 1.625rem;
+    background: var(--surface-container);
+    filter: blur(14px);
+  }
+  /* Screenshot floating above the glow: the one raised object in the hero (--shadow-md). */
+  .shot {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    outline: 1px solid var(--outline-variant);
+    outline-offset: -1px;
+  }
+  .shot picture,
+  .media-frame picture {
+    display: block;
+  }
+
+  /* Screenshot cards below the hero (Antigravity media cards: 36 px, 24 px on compact). */
+  .media-frame {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    outline: 1px solid var(--outline-variant);
+    outline-offset: -1px;
+  }
+
+  /* Hero: the particle field and the glass panel that keeps the copy readable over it. */
+  .hero-particles {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  }
+  .hero-glass {
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: inset 0 0 0 1px var(--outline-variant);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .hero-glass {
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+    }
+  }
+
+  /* Header menu for compact and medium windows (native details/summary). */
+  .nav-menu {
+    position: relative;
+  }
+  .nav-menu > summary {
+    list-style: none;
+  }
+  .nav-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .nav-menu[open] > summary {
+    background: var(--state-pressed);
+    color: var(--on-surface);
+  }
+  .nav-menu-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 60;
+    display: grid;
+    gap: 0.125rem;
+    min-width: 15rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
+    /* Floating layer above the page: --shadow-md. */
+    box-shadow: var(--shadow-md);
+  }
+  /* Material 3 menu item: 48 px tall row with a state layer. */
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0 1rem;
+    border-radius: var(--radius-sm);
+    color: var(--on-surface);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    letter-spacing: var(--text-sm--letter-spacing);
+    text-align: left;
+  }
+  .menu-item[aria-current] {
+    background: var(--surface-container-high);
+    font-weight: var(--weight-medium);
+  }
+  .menu-divider {
+    height: 1px;
+    margin: 0.25rem 0.5rem;
+    background: var(--outline-variant);
   }
 
   .notice {
@@ -416,16 +594,20 @@ html.js .needs-js {
   .faq-item {
     border-top: 1px solid var(--outline-variant);
   }
+  .faq-item:last-of-type {
+    border-bottom: 1px solid var(--outline-variant);
+  }
   .faq-item summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    min-height: 2.75rem;
-    padding-block: 1rem;
+    min-height: 3rem;
+    margin-inline: -0.75rem;
+    padding: 0.75rem;
     font-weight: var(--weight-medium);
     list-style: none;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
   }
   .faq-item summary::-webkit-details-marker {
     display: none;
@@ -451,7 +633,7 @@ html.js .needs-js {
   }
   .legal p,
   .legal li {
-    line-height: 1.6;
+    line-height: var(--text-base--line-height);
   }
   .legal ul {
     list-style: disc;
@@ -467,20 +649,32 @@ html.js .needs-js {
     overflow-wrap: anywhere;
   }
 
-  /* Touch screens get 44 px buttons; 36 px is for pointers only. */
-  @media (max-width: 767px) {
+  /* Touch gets 44 px buttons everywhere; 36 px is for a fine pointer on wide windows. */
+  @media (pointer: coarse), (max-width: 52.4999rem) {
     .btn-sm {
       --h: 2.75rem;
     }
   }
 
-  @media (max-width: 639px) {
-    .glow {
-      border-radius: 1.5rem;
-      padding: 0.375rem;
+  @media (min-width: 37.5rem) {
+    .hero-glass {
+      padding: 2.25rem;
     }
-    .glow > * {
-      border-radius: 1.125rem;
+    .media-frame {
+      border-radius: var(--radius-xl);
+    }
+  }
+
+  /* Compact: Antigravity's 14 px glow edge. */
+  @media (max-width: 37.4999rem) {
+    .glow {
+      border-radius: var(--radius-lg);
+      padding: 0.875rem;
+    }
+    .glow::after {
+      inset: 0.5rem;
+      border-radius: 1rem;
+      filter: blur(10px);
     }
   }
 }

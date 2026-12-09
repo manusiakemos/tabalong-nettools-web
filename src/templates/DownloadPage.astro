@@ -5,7 +5,7 @@ import { formatDate } from '../lib/format.ts';
 import { installerRows, releaseChecksums } from '../lib/downloads.ts';
 import { getLatestRelease } from '../lib/releases.ts';
 import FileRows from '../components/FileRows.astro';
-import { APP_RELEASES_URL, APP_REPO_URL, STORE_URLS } from '../lib/site.ts';
+import { APP_RELEASES_URL, APP_REPO_URL, HOMEBREW_INSTALL, STORE_URLS } from '../lib/site.ts';
 import Check from '@lucide/astro/icons/check';
 import ChevronDown from '@lucide/astro/icons/chevron-down';
 import ExternalLink from '@lucide/astro/icons/external-link';
@@ -24,47 +24,51 @@ const checksums = releaseChecksums(release);
 ---
 
 <Base lang={lang} route="download" title={pageTitle(d.title, lang)} description={d.intro}>
-  <div class="wrap py-12 md:py-20">
-    <h1 class="max-w-3xl text-4xl md:text-5xl">{d.title}</h1>
+  <div class="wrap expanded:py-20 py-12">
+    <h1 class="expanded:text-5xl max-w-3xl text-4xl">{d.title}</h1>
     <p class="text-on-surface-variant mt-4 max-w-prose">{d.intro}</p>
 
     {
       release ? (
-        <p class="notice mt-8 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <p class="notice medium:flex-row medium:flex-wrap medium:items-baseline medium:gap-x-2 mt-8 flex flex-col gap-1">
           <span class="font-medium">
             {d.latest}: {release.version}
           </span>
           {release.publishedAt && (
             <>
-              <span aria-hidden="true">·</span>
+              <span class="medium:inline hidden" aria-hidden="true">
+                ·
+              </span>
               <span>
                 {d.published} {formatDate(release.publishedAt, lang)}
               </span>
             </>
           )}
-          <span aria-hidden="true">·</span>
-          <a class="link" href={release.notesUrl}>
+          <span class="medium:inline hidden" aria-hidden="true">
+            ·
+          </span>
+          <a class="link self-start" href={release.notesUrl}>
             {d.notes}
           </a>
         </p>
       ) : (
-        <div class="notice mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="notice medium:flex-row medium:items-center medium:justify-between mt-8 flex flex-col items-start gap-3">
           <div>
             <p class="font-medium">{d.none.title}</p>
             <p class="text-on-surface-variant">{d.none.body}</p>
           </div>
           <a class="btn btn-secondary btn-sm" href={APP_RELEASES_URL}>
             {d.watch}
-            <ExternalLink size={16} aria-hidden="true" />
+            <ExternalLink size={18} stroke-width={1.75} aria-hidden="true" />
           </a>
         </div>
       )
     }
 
-    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-      <article class="panel p-6 md:p-8" data-platform="macos">
+    <div class="expanded:grid-cols-2 mt-6 grid grid-cols-1 gap-6">
+      <article class="panel expanded:p-8 p-6" data-platform="macos">
         <p class="for-you mb-3 inline-flex items-center gap-1.5 text-sm font-medium" hidden>
-          <Check size={16} aria-hidden="true" />
+          <Check size={20} stroke-width={1.8} aria-hidden="true" />
           {d.forYourDevice}
         </p>
         <h2 class="text-xl">{d.platforms.macos.name}</h2>
@@ -75,11 +79,21 @@ const checksums = releaseChecksums(release);
           unavailable={d.unavailable}
           get={d.get}
         />
+        {
+          (release?.macArm || release?.macIntel) && (
+            <div class="border-outline-variant mt-4 border-t pt-4">
+              <p class="text-on-surface-variant text-sm">{d.platforms.macos.brew}</p>
+              <code class="bg-surface mt-2 block rounded-sm px-3 py-2 font-mono text-sm break-all">
+                {HOMEBREW_INSTALL}
+              </code>
+            </div>
+          )
+        }
       </article>
 
-      <article class="panel p-6 md:p-8" data-platform="windows">
+      <article class="panel expanded:p-8 p-6" data-platform="windows">
         <p class="for-you mb-3 inline-flex items-center gap-1.5 text-sm font-medium" hidden>
-          <Check size={16} aria-hidden="true" />
+          <Check size={20} stroke-width={1.8} aria-hidden="true" />
           {d.forYourDevice}
         </p>
         <h2 class="text-xl">{d.platforms.windows.name}</h2>
@@ -92,9 +106,9 @@ const checksums = releaseChecksums(release);
         />
       </article>
 
-      <article class="panel p-6 md:p-8" data-platform="ios">
+      <article class="panel expanded:p-8 p-6" data-platform="ios">
         <p class="for-you mb-3 inline-flex items-center gap-1.5 text-sm font-medium" hidden>
-          <Check size={16} aria-hidden="true" />
+          <Check size={20} stroke-width={1.8} aria-hidden="true" />
           {d.forYourDevice}
         </p>
         <h2 class="text-xl">{d.platforms.ios.name}</h2>
@@ -104,7 +118,7 @@ const checksums = releaseChecksums(release);
             STORE_URLS.ios ? (
               <a class="btn btn-secondary btn-sm" href={STORE_URLS.ios}>
                 {d.get}
-                <ExternalLink size={16} aria-hidden="true" />
+                <ExternalLink size={18} stroke-width={1.75} aria-hidden="true" />
               </a>
             ) : (
               <p class="text-on-surface-variant text-sm">
@@ -115,9 +129,9 @@ const checksums = releaseChecksums(release);
         </div>
       </article>
 
-      <article class="panel p-6 md:p-8" data-platform="android">
+      <article class="panel expanded:p-8 p-6" data-platform="android">
         <p class="for-you mb-3 inline-flex items-center gap-1.5 text-sm font-medium" hidden>
-          <Check size={16} aria-hidden="true" />
+          <Check size={20} stroke-width={1.8} aria-hidden="true" />
           {d.forYourDevice}
         </p>
         <h2 class="text-xl">{d.platforms.android.name}</h2>
@@ -127,7 +141,7 @@ const checksums = releaseChecksums(release);
             STORE_URLS.android ? (
               <a class="btn btn-secondary btn-sm" href={STORE_URLS.android}>
                 {d.get}
-                <ExternalLink size={16} aria-hidden="true" />
+                <ExternalLink size={18} stroke-width={1.75} aria-hidden="true" />
               </a>
             ) : (
               <p class="text-on-surface-variant text-sm">
@@ -141,10 +155,10 @@ const checksums = releaseChecksums(release);
 
     {
       checksums.length > 0 && (
-        <details class="faq-item border-outline-variant mt-10 border-t">
-          <summary>
+        <details class="faq-item mt-10">
+          <summary class="state-layer">
             {d.checksum}
-            <ChevronDown size={18} aria-hidden="true" />
+            <ChevronDown size={24} stroke-width={1.75} aria-hidden="true" />
           </summary>
           <div class="pb-6 text-sm">
             <p class="text-on-surface-variant max-w-prose">{d.checksumHelp}</p>
@@ -179,23 +193,29 @@ const checksums = releaseChecksums(release);
     </section>
 
     <p class="mt-12 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-      <a class="link inline-flex min-h-11 items-center gap-1 md:min-h-0" href={APP_RELEASES_URL}>
+      <a
+        class="link expanded:min-h-0 inline-flex min-h-11 items-center gap-1"
+        href={APP_RELEASES_URL}
+      >
         {d.allReleases}
-        <ExternalLink size={14} aria-hidden="true" />
+        <ExternalLink size={16} stroke-width={1.75} aria-hidden="true" />
       </a>
-      <a class="link inline-flex min-h-11 items-center gap-1 md:min-h-0" href={APP_REPO_URL}>
+      <a class="link expanded:min-h-0 inline-flex min-h-11 items-center gap-1" href={APP_REPO_URL}>
         {d.source}
-        <ExternalLink size={14} aria-hidden="true" />
+        <ExternalLink size={16} stroke-width={1.75} aria-hidden="true" />
       </a>
     </p>
   </div>
 </Base>
 
 <style is:global>
-  /* Highlight for the platform that matches the visitor's system (set by the script below). */
+  /*
+   * The platform that matches the visitor's system (set by the script below):
+   * a raised surface plus the "for your device" label, since Antigravity cards
+   * carry no border.
+   */
   [data-platform][data-current] {
-    outline: 2px solid var(--primary);
-    outline-offset: -2px;
+    background: var(--surface-container-high);
   }
 </style>
 
@@ -219,4 +239,7 @@ const checksums = releaseChecksums(release);
   const card = current && document.querySelector<HTMLElement>(`[data-platform="${current}"]`);
   card?.setAttribute('data-current', '');
   card?.querySelector('.for-you')?.removeAttribute('hidden');
+  // One primary action per page (Antigravity): the first download on the visitor's card.
+  const primary = card?.querySelector('[data-download]');
+  primary?.classList.replace('btn-secondary', 'btn-primary');
 </script>

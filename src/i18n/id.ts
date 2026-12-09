@@ -53,8 +53,8 @@ interface Features {
 interface PrivacyFact {
   term: string;
   detail: string;
-  /** Repository link shown after the detail. */
-  link?: LegalLinkKey;
+  /** Link that replaces {link} in the detail. */
+  link?: { key: LegalLinkKey; label: string };
 }
 
 interface Privacy {
@@ -123,7 +123,7 @@ const features: Features = {
       points: [
         'Latensi minimum, rata-rata, dan maksimum, ditambah jitter dan persentase paket yang hilang',
         'Jika ICMP tidak tersedia atau diblokir, Ping beralih ke TCP ping',
-        'Hop yang tidak menjawab ditandai, tidak menggantung',
+        'Hop yang tidak menjawab ditandai, jadi pelacakan tidak macet',
       ],
       image: 'ping',
       alt: 'Hasil Ping di Tabalong NetTools: ringkasan latensi dan tabel sepuluh paket yang semuanya dijawab.',
@@ -143,11 +143,11 @@ const features: Features = {
     },
     {
       title: 'Satu aplikasi untuk ponsel dan laptop',
-      body: 'Di layar lebar, alat tersusun di bilah samping dan hasil tampil di sebelahnya. Di layar sempit, daftar alat berubah menjadi tampilan ringkas dengan target sentuh minimal 44 px.',
+      body: 'Di layar lebar, alat tersusun di bilah samping dan hasil tampil di sebelahnya. Di layar sempit, daftar alat berubah menjadi tampilan ringkas dengan tombol yang cukup besar untuk disentuh jari.',
       points: [
         'Tema terang dan gelap mengikuti sistem',
         'Bahasa Indonesia dan Inggris',
-        'Versi iPhone, iPad, dan Android menyusul di toko aplikasi',
+        'Riwayat dan daftar server tetap bisa dibuka tanpa koneksi',
       ],
       image: 'compact',
       alt: 'Tampilan ringkas Tabalong NetTools untuk layar sempit: logo, tagline, dan daftar alat.',
@@ -177,8 +177,8 @@ const privacy: Privacy = {
     },
     {
       term: 'Kode sumber terbuka',
-      detail: 'Lisensi MIT. Seluruh kode bisa diperiksa dan diaudit di',
-      link: 'appRepo',
+      detail: 'Lisensi MIT. Seluruh kode bisa diperiksa dan diaudit di {link}.',
+      link: { key: 'appRepo', label: 'GitHub' },
     },
   ],
   link: 'Baca kebijakan privasi',
@@ -229,6 +229,7 @@ const id = {
     tools: 'Alat',
     download: 'Unduh',
     privacy: 'Privasi',
+    menu: 'Menu',
   },
 
   theme: {
@@ -244,9 +245,11 @@ const id = {
     secondary: 'Lihat alat-alatnya',
     platforms:
       'Unduhan desktop untuk macOS 11 atau lebih baru dan Windows versi 64-bit. Versi iPhone, iPad, dan Android menyusul di toko aplikasi.',
+    motionPause: 'Jeda animasi',
+    motionPlay: 'Putar animasi',
     screenshotCaption: 'Beranda Tabalong NetTools di macOS: tagline dan delapan kartu alat.',
     screenshotAlt:
-      'Beranda aplikasi dengan tagline "Alat jaringan, tersimpan di perangkat Anda" dan kartu untuk Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, LAN Scan, serta HTTP Benchmark.',
+      'Beranda aplikasi dengan tagline “Alat jaringan, tersimpan di perangkat Anda” dan kartu untuk Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, LAN Scan, serta HTTP Benchmark.',
   },
 
   tools,
@@ -288,6 +291,7 @@ const id = {
         arm: 'Apple silicon',
         intel: 'Intel',
         kind: 'Disk image (.dmg)',
+        brew: 'Atau pasang lewat Homebrew:',
       },
       windows: {
         name: 'Windows',
@@ -309,7 +313,7 @@ const id = {
       intro:
         'Installer yang belum ditandatangani memicu peringatan dari sistem operasi. Peringatan ini tidak muncul pada rilis yang sudah ditandatangani.',
       macos: {
-        title: 'macOS: "Tabalong NetTools" tidak dapat dibuka',
+        title: 'macOS: “Tabalong NetTools” tidak dapat dibuka',
         body: 'Buka System Settings, lalu Privacy & Security. Di bagian Security pilih Open Anyway, lalu buka aplikasinya sekali lagi.',
       },
       windows: {
@@ -364,7 +368,7 @@ const id = {
         heading: 'Situs web ini',
         paragraphs: [
           'Situs ini sendiri tidak memasang cookie dan tidak memuat skrip analitik atau pelacak. Tema tampilan yang Anda pilih disimpan di penyimpanan lokal peramban Anda.',
-          'Situs ini di-host di Cloudflare. Setiap permintaan ke situs ini melewati jaringan Cloudflare, yang dapat memasang cookie keamanan sendiri dan memproses data permintaan sesuai kebijakan privasinya.',
+          'Situs ini dihosting di Cloudflare. Setiap permintaan ke situs ini melewati jaringan Cloudflare, yang dapat memasang cookie keamanan sendiri dan memproses data permintaan sesuai kebijakan privasinya.',
         ],
         list: [],
         links: [{ label: 'Kebijakan privasi Cloudflare', key: 'cloudflare' }],

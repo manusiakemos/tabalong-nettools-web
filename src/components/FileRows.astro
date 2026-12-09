@@ -18,7 +18,7 @@ const { platform, rows, get, unavailable } = Astro.props;
 <ul class="mt-6 flex flex-col">
   {
     rows.map(({ label, kind, file }) => (
-      <li class="border-outline-variant flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t py-4 first:border-t-0 first:pt-0">
+      <li class="border-outline-variant grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-t py-4 first:border-t-0 first:pt-0">
         <div class="min-w-0">
           <p class="font-medium">{label}</p>
           <p class="text-on-surface-variant text-sm">
@@ -28,17 +28,19 @@ const { platform, rows, get, unavailable } = Astro.props;
           </p>
         </div>
         {file ? (
-          // Every link says which file it gets, because the visible label alone is the same four times.
+          // Every link says which file it gets, because the visible label alone is the same on each row.
+          // Secondary by default; the download page promotes the visitor's first file to primary.
           <a
-            class="btn btn-primary btn-sm"
+            class="btn btn-secondary btn-sm"
             href={file.url}
             aria-label={`${get}: ${platform}, ${label}`}
+            data-download
           >
-            <Download size={16} aria-hidden="true" />
+            <Download size={20} stroke-width={1.75} aria-hidden="true" />
             {get}
           </a>
         ) : (
-          <p class="text-on-surface-variant text-sm">{unavailable}</p>
+          <p class="text-on-surface-variant text-right text-sm">{unavailable}</p>
         )}
       </li>
     ))

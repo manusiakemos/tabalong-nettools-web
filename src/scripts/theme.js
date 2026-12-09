@@ -25,7 +25,7 @@
   root.classList.add('js');
 
   document.addEventListener('click', function (event) {
-    var button = event.target.closest && event.target.closest('#theme-toggle');
+    var button = event.target.closest && event.target.closest('.theme-toggle');
     if (!button) return;
     apply(theme === 'dark' ? 'light' : 'dark');
     saved = theme;

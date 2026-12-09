@@ -1,5 +1,6 @@
 ---
 import { languages, otherLang, pathFor, useDictionary, type Lang, type RouteName } from '../i18n';
+import Menu from '@lucide/astro/icons/menu';
 import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
 import AppMark from './AppMark.astro';
@@ -13,62 +14,101 @@ interface Props {
 const { lang, route } = Astro.props;
 const t = useDictionary(lang);
 const other = otherLang(lang);
-const current = (name: RouteName) => (route === name ? 'page' : undefined);
 // The tool list is a section of the home page; on the home page itself a fragment is enough.
 const toolsHref = route === 'home' ? '#alat' : `${pathFor('home', lang).replace(/\/$/, '')}/#alat`;
+const links = [
+  { href: toolsHref, label: t.nav.tools, current: route === 'home' ? 'location' : undefined },
+  {
+    href: pathFor('download', lang),
+    label: t.nav.download,
+    current: route === 'download' ? 'page' : undefined,
+  },
+  {
+    href: pathFor('privacy', lang),
+    label: t.nav.privacy,
+    current: route === 'privacy' ? 'page' : undefined,
+  },
+] as const;
+const languageHref = pathFor(route ?? 'home', other);
 ---
 
 <header class="topbar">
   <div class="wrap">
     <nav class="nav" aria-label={t.nav.label}>
       <a class="brand" href={pathFor('home', lang)}>
-        <AppMark size={22} />
+        <AppMark size={28} />
         <span>{t.meta.siteName}</span>
       </a>
 
-      <div class="ml-auto flex items-center gap-1">
-        <a
-          class="btn btn-text hidden md:inline-flex"
-          href={toolsHref}
-          aria-current={route === 'home' ? 'location' : undefined}>{t.nav.tools}</a
-        >
-        <a
-          class="btn btn-text hidden md:inline-flex"
-          href={pathFor('download', lang)}
-          aria-current={current('download')}
-        >
-          {t.nav.download}
+      <!-- Expanded and wider windows: every destination in the bar. -->
+      <div class="expanded:flex ml-auto hidden items-center gap-1">
+        {
+          links.map(({ href, label, current }) => (
+            <a class="btn btn-text" href={href} aria-current={current}>
+              {label}
+            </a>
+          ))
+        }
+        <a class="btn btn-text" href={languageHref} lang={other} hreflang={other}>
+          {languages[other]}
         </a>
-        <a
-          class="btn btn-text hidden md:inline-flex"
-          href={pathFor('privacy', lang)}
-          aria-current={current('privacy')}>{t.nav.privacy}</a
-        >
-
-        <a
-          class="btn btn-text"
-          href={pathFor(route ?? 'home', other)}
-          lang={other}
-          hreflang={other}
-          aria-label={languages[other]}
-        >
-          <span class="sm:hidden" aria-hidden="true">{other.toUpperCase()}</span>
-          <span class="hidden sm:inline">{languages[other]}</span>
-        </a>
-
-        <!-- Only the label of the other theme is rendered, so it names the button. -->
-        <button
-          id="theme-toggle"
-          class="btn btn-text btn-icon needs-js"
-          type="button"
-          title={t.theme.label}
-        >
+        <!-- Only the label of the theme it switches to is shown, so it names the button. -->
+        <button class="theme-toggle btn btn-text btn-icon needs-js" type="button">
           <span class="only-light sr-only">{t.theme.toDark}</span>
-          <Moon size={18} aria-hidden="true" class="only-light" />
+          <Moon size={24} stroke-width={1.75} aria-hidden="true" class="only-light" />
           <span class="only-dark sr-only">{t.theme.toLight}</span>
-          <Sun size={18} aria-hidden="true" class="only-dark" />
+          <Sun size={24} stroke-width={1.75} aria-hidden="true" class="only-dark" />
         </button>
       </div>
+
+      <!-- Compact and medium windows: one labelled menu (works without JavaScript). -->
+      <details class="nav-menu expanded:hidden ml-auto" data-nav-menu>
+        <summary class="btn btn-text">
+          <Menu size={24} stroke-width={1.75} aria-hidden="true" />
+          {t.nav.menu}
+        </summary>
+        <div class="nav-menu-panel">
+          {
+            links.map(({ href, label, current }) => (
+              <a class="menu-item state-layer" href={href} aria-current={current}>
+                {label}
+              </a>
+            ))
+          }
+          <div class="menu-divider" role="presentation"></div>
+          <a class="menu-item state-layer" href={languageHref} lang={other} hreflang={other}>
+            {languages[other]}
+          </a>
+          <button class="theme-toggle menu-item state-layer needs-js" type="button">
+            <Moon size={24} stroke-width={1.75} aria-hidden="true" class="only-light" />
+            <span class="only-light">{t.theme.toDark}</span>
+            <Sun size={24} stroke-width={1.75} aria-hidden="true" class="only-dark" />
+            <span class="only-dark">{t.theme.toLight}</span>
+          </button>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
+
+<script>
+  // Closes the header menu on Escape (focus back on its button), on a click
+  // outside it, and after a link inside it is followed.
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-nav-menu]')) {
+    const summary = menu.querySelector('summary');
+    const close = (refocus: boolean) => {
+      if (!menu.open) return;
+      menu.open = false;
+      if (refocus) summary?.focus();
+    };
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close(true);
+    });
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target as Node)) close(false);
+    });
+    menu
+      .querySelectorAll('a')
+      .forEach((link) => link.addEventListener('click', () => close(false)));
+  }
+</script>
