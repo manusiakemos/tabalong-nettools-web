@@ -62,14 +62,15 @@ function render(source, { width, height, scale = 1, transparent = false }) {
 }
 
 try {
-  // Fonts do not load from file:// URLs, so the font goes in as a data URL.
+  // Fonts do not load from file:// URLs, so the font goes in as a data URL. The
+  // copy lives in a temporary folder, so <base> points its relative image paths
+  // back at scripts/brand/.
   const ogSource = join(work, 'og.html');
   writeFileSync(
     ogSource,
-    readFileSync(join(here, 'og.html'), 'utf8').replace(
-      '__FONT_DATA_URL__',
-      `data:font/woff2;base64,${font.toString('base64')}`,
-    ),
+    readFileSync(join(here, 'og.html'), 'utf8')
+      .replace('__FONT_DATA_URL__', `data:font/woff2;base64,${font.toString('base64')}`)
+      .replace('<head>', `<head><base href="file://${here}/" />`),
   );
 
   const og = render(ogSource, { width: 1200, height: 630, scale: 2 });

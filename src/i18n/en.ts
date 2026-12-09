@@ -15,6 +15,7 @@ const en: typeof id = {
     tools: 'Tools',
     download: 'Download',
     privacy: 'Privacy',
+    menu: 'Menu',
   },
 
   theme: {
@@ -30,10 +31,12 @@ const en: typeof id = {
     secondary: 'See the tools',
     platforms:
       'Desktop downloads for macOS 11 or later and 64-bit Windows. iPhone, iPad, and Android versions follow in the app stores.',
+    motionPause: 'Pause animation',
+    motionPlay: 'Play animation',
     screenshotCaption:
       'The Tabalong NetTools home screen on macOS: the tagline and eight tool cards.',
     screenshotAlt:
-      'The app home screen with the tagline "Network tools, stored on your device" and cards for Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, LAN Scan, and HTTP Benchmark.',
+      'The app home screen, in Indonesian, with its tagline and cards for Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, LAN Scan, and HTTP Benchmark.',
   },
 
   tools: {
@@ -66,7 +69,7 @@ const en: typeof id = {
         points: [
           'Minimum, average, and maximum latency, plus jitter and packet loss',
           'When ICMP is unavailable or blocked, Ping falls back to TCP ping',
-          'Hops that do not answer are marked, not left hanging',
+          'Hops that do not answer are marked, so the trace never stalls',
         ],
         image: 'ping',
         alt: 'Ping results in Tabalong NetTools: a latency summary and a table of ten packets, all answered.',
@@ -86,11 +89,11 @@ const en: typeof id = {
       },
       {
         title: 'One app for phones and laptops',
-        body: 'On a wide screen the tools sit in a sidebar and results open beside them. On a narrow screen the tool list becomes a compact layout with touch targets of at least 44 px.',
+        body: 'On a wide screen the tools sit in a sidebar and results open beside them. On a narrow screen the tool list becomes a compact layout with controls large enough for a fingertip.',
         points: [
           'Light and dark themes follow the system',
           'Indonesian and English',
-          'iPhone, iPad, and Android versions follow in the app stores',
+          'History and saved servers open without a connection',
         ],
         image: 'compact',
         alt: 'The compact Tabalong NetTools layout for narrow screens: logo, tagline, and tool list.',
@@ -117,8 +120,8 @@ const en: typeof id = {
       },
       {
         term: 'Open source',
-        detail: 'MIT license. All of the code can be inspected and audited on',
-        link: 'appRepo',
+        detail: 'MIT license. All of the code can be inspected and audited on {link}.',
+        link: { key: 'appRepo', label: 'GitHub' },
       },
     ],
     link: 'Read the privacy policy',
@@ -189,6 +192,7 @@ const en: typeof id = {
         arm: 'Apple silicon',
         intel: 'Intel',
         kind: 'Disk image (.dmg)',
+        brew: 'Or install it with Homebrew:',
       },
       windows: {
         name: 'Windows',

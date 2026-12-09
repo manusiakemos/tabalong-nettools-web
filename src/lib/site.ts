@@ -10,6 +10,9 @@ export const APP_LICENSE_URL = `${APP_REPO_URL}/blob/main/LICENSE`;
 /** This website's repository. */
 export const WEB_REPO_URL = 'https://github.com/manusiakemos/tabalong-nettools-web';
 
+/** Homebrew cask published by the app's release workflow (see the app README). */
+export const HOMEBREW_INSTALL = 'brew install --cask manusiakemos/tap/tabalong-nettools';
+
 export const CLOUDFLARE_PRIVACY_URL = 'https://www.cloudflare.com/privacypolicy/';
 
 /** When the privacy policy and terms on this site were last changed. */
