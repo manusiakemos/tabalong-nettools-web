@@ -1,0 +1,65 @@
+---
+import '../styles/global.css';
+import { headFor, useDictionary, type Lang, type RouteName } from '../i18n';
+import { createHash } from 'node:crypto';
+import themeInit from '../scripts/theme.js?raw';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+  lang: Lang;
+  /** Page name. Leave it out on the 404 page, which has no canonical URL. */
+  route?: RouteName;
+  /** Page title without the site name. */
+  title: string;
+  description: string;
+}
+
+const { lang, route, title, description } = Astro.props;
+const t = useDictionary(lang);
+const head = route ? headFor(route, lang) : undefined;
+// The theme script is inlined as raw text, so Astro cannot hash it by itself;
+// its hash is added to the page's Content Security Policy by hand.
+Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeInit).digest('base64')}`);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    {
+      head ? (
+        <BaseHead
+          lang={lang}
+          title={title}
+          description={description}
+          path={head.path}
+          alternates={head.alternates}
+        />
+      ) : (
+        <BaseHead lang={lang} title={title} description={description} />
+      )
+    }
+    <script is:inline set:html={themeInit} />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <!-- The brand spectrum, referenced by every AppMark on the page. -->
+    <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="spectrum" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#3279f9"></stop>
+          <stop offset="0.22" stop-color="#4fa3ff"></stop>
+          <stop offset="0.46" stop-color="#34a853"></stop>
+          <stop offset="0.7" stop-color="#fbbc04"></stop>
+          <stop offset="1" stop-color="#ea4335"></stop>
+        </linearGradient>
+      </defs>
+    </svg>
+    <a class="skip-link" href="#main">{t.nav.skip}</a>
+    <Header lang={lang} route={route} />
+    <main id="main" class="flex-1" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Source of public/og.png (1200x630 link preview). Rendered by scripts/brand/build.mjs. -->
+    <style>
+      @font-face {
+        font-family: 'Google Sans Flex';
+        /* Replaced with a data URL by build.mjs. */
+        src: url('__FONT_DATA_URL__') format('woff2-variations');
+        font-weight: 1 1000;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        gap: 56px;
+        padding: 0 72px;
+        box-sizing: border-box;
+        background: #f8f9fc;
+        color: #121317;
+        font-family:
+          'Google Sans Flex',
+          -apple-system,
+          system-ui,
+          sans-serif;
+      }
+      .lead {
+        width: 500px;
+        display: grid;
+        justify-items: start;
+      }
+      .bar {
+        width: 48px;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(
+          90deg,
+          #3279f9 0%,
+          #4fa3ff 22%,
+          #34a853 46%,
+          #fbbc04 70%,
+          #ea4335 100%
+        );
+      }
+      h1 {
+        margin: 20px 0 14px;
+        font-size: 58px;
+        line-height: 62px;
+        letter-spacing: -1.1px;
+        font-weight: 450;
+      }
+      p {
+        margin: 0;
+        font-size: 25px;
+        line-height: 34px;
+        color: #45474d;
+      }
+      .tools {
+        margin-top: 26px;
+        font-size: 17px;
+        line-height: 25px;
+      }
+      .shot {
+        flex: 1;
+        align-self: flex-end;
+        height: 500px;
+        margin-bottom: -34px;
+        border-radius: 28px 28px 0 0;
+        overflow: hidden;
+        box-shadow: 0 0 0 1px rgba(33, 34, 38, 0.12);
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lead">
+      <img src="tile.svg" width="56" height="56" alt="" style="border-radius: 13px" />
+      <h1>Tabalong NetTools</h1>
+      <span class="bar"></span>
+      <p>Alat jaringan, tersimpan di perangkat Anda</p>
+      <p class="tools">
+        Ping · Trace Route · DNS Lookup · Port Scan · Whois · Telnet · LAN Scan · HTTP Benchmark
+      </p>
+    </div>
+    <div class="shot">
+      <img src="../../src/assets/app/app-home.png" alt="" />
+    </div>
+  </body>
+</html>

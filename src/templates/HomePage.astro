@@ -1,0 +1,273 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { pathFor, useDictionary, type Lang, type ToolKey } from '../i18n';
+import { linkUrl, STORE_URLS } from '../lib/site.ts';
+import Activity from '@lucide/astro/icons/activity';
+import Check from '@lucide/astro/icons/check';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import FileSearch from '@lucide/astro/icons/file-search';
+import Gauge from '@lucide/astro/icons/gauge';
+import Globe from '@lucide/astro/icons/globe';
+import Network from '@lucide/astro/icons/network';
+import Radar from '@lucide/astro/icons/radar';
+import Route from '@lucide/astro/icons/route';
+import SquareTerminal from '@lucide/astro/icons/square-terminal';
+import appCompact from '../assets/app/app-compact.png';
+import appHome from '../assets/app/app-home.png';
+import appPing from '../assets/app/app-ping.png';
+import appPortscan from '../assets/app/app-portscan.png';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useDictionary(lang);
+
+// The same glyphs the app uses for each tool in its own menu.
+const toolIcons = {
+  ping: Activity,
+  traceroute: Route,
+  dns: Globe,
+  portscan: Radar,
+  whois: FileSearch,
+  telnet: SquareTerminal,
+  lanscan: Network,
+  httpbench: Gauge,
+} satisfies Record<ToolKey, typeof Activity>;
+
+const screenshots = { ping: appPing, portscan: appPortscan, compact: appCompact } as const;
+
+const hasStores = Boolean(STORE_URLS.ios && STORE_URLS.android);
+// A sentence such as 'Aturan ... di halaman {terms}.' is split around the link.
+const [faqBefore, faqAfter = ''] = t.faq.terms.split('{terms}');
+const primaryLabel = hasStores ? t.nav.download : t.hero.primary;
+---
+
+<Base lang={lang} route="home" title={t.meta.title} description={t.meta.description}>
+  <!-- Hero: the copy, then the app itself -->
+  <section
+    class="wrap grid grid-cols-1 items-center gap-10 py-12 md:py-20 lg:grid-cols-12 lg:gap-12"
+  >
+    <div class="lg:col-span-5">
+      <span class="spectrum-bar" aria-hidden="true"></span>
+      <h1 class="mt-5 text-4xl md:text-5xl">{t.hero.title}</h1>
+      <p class="text-on-surface-variant mt-5 max-w-prose">{t.hero.lead}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a class="btn btn-primary" href={pathFor('download', lang)}>{primaryLabel}</a>
+        <a class="btn btn-secondary" href="#alat">{t.hero.secondary}</a>
+      </div>
+      <p class="text-on-surface-variant mt-6 max-w-prose text-sm">{t.hero.platforms}</p>
+    </div>
+
+    <figure class="lg:col-span-7">
+      <div class="glow bg-surface">
+        <Picture
+          src={appHome}
+          widths={[640, 960, 1320, 2200]}
+          sizes="(min-width: 1024px) 600px, 92vw"
+          alt={t.hero.screenshotAlt}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="block h-auto w-full"
+        />
+      </div>
+      <figcaption class="text-on-surface-variant mt-3 text-sm">
+        {t.hero.screenshotCaption}
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- The eight tools, as a list in the same order as the app's menu -->
+  <section
+    id="alat"
+    class="border-outline-variant scroll-mt-16 border-t"
+    aria-labelledby="tools-title"
+  >
+    <div class="wrap grid grid-cols-1 gap-8 py-12 md:py-20 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-4">
+        <h2 class="text-3xl" id="tools-title">{t.tools.title}</h2>
+        <p class="text-on-surface-variant mt-4 max-w-prose">{t.tools.intro}</p>
+      </div>
+
+      <ul
+        class="divide-outline-variant bg-surface-container divide-y overflow-hidden rounded-lg lg:col-span-8"
+      >
+        {
+          t.tools.items.map((tool) => {
+            const Icon = toolIcons[tool.key];
+            return (
+              <li class="flex items-start gap-4 px-5 py-4 sm:px-6">
+                <span
+                  class="bg-surface ring-outline-variant flex size-12 shrink-0 items-center justify-center rounded-full ring-1"
+                  aria-hidden="true"
+                >
+                  <Icon size={20} stroke-width={1.6} />
+                </span>
+                <div class="min-w-0 pt-1.5">
+                  <h3 class="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+                    {tool.name}
+                    {tool.note && (
+                      <span class="bg-surface-container-higher text-on-surface-variant rounded-xs px-2 py-0.5 text-xs leading-4">
+                        {tool.note}
+                      </span>
+                    )}
+                  </h3>
+                  <p class="text-on-surface-variant mt-0.5 text-sm">{tool.desc}</p>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Three closer looks, each with a real screenshot -->
+  <section class="border-outline-variant border-t" aria-labelledby="features-title">
+    <div class="wrap flex flex-col gap-14 py-12 md:gap-20 md:py-20">
+      <h2 class="text-3xl" id="features-title">{t.features.title}</h2>
+
+      {
+        t.features.items.map((feature) => {
+          const shot = (
+            <Picture
+              src={screenshots[feature.image]}
+              widths={feature.image === 'compact' ? [390, 780] : [720, 1100, 1650, 2200]}
+              sizes={
+                feature.image === 'compact'
+                  ? '(min-width: 768px) 300px, 75vw'
+                  : '(min-width: 1240px) 1056px, 92vw'
+              }
+              alt={feature.alt}
+              loading="lazy"
+              decoding="async"
+              class="block h-auto w-full"
+            />
+          );
+          const caption = (
+            <figcaption class="text-on-surface-variant mt-3 text-sm">{feature.caption}</figcaption>
+          );
+          const heading = (
+            <>
+              <h3 class="text-2xl md:text-3xl">{feature.title}</h3>
+              <p class="text-on-surface-variant max-w-prose">{feature.body}</p>
+            </>
+          );
+          const points = (
+            <ul class="flex flex-col gap-3 text-sm">
+              {feature.points.map((point) => (
+                <li class="flex gap-3">
+                  <Check size={18} stroke-width={1.8} aria-hidden="true" class="mt-0.5 shrink-0" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          );
+
+          return feature.image === 'compact' ? (
+            <article class="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center md:gap-12">
+              <div class="flex flex-col gap-5 md:col-span-7">
+                {heading}
+                {points}
+              </div>
+              <figure class="md:col-span-5 md:justify-self-center">
+                <div class="bg-surface ring-outline-variant mx-auto w-full max-w-75 overflow-hidden rounded-xl ring-1">
+                  {shot}
+                </div>
+                {caption}
+              </figure>
+            </article>
+          ) : (
+            <article class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-x-12">
+              <div class="flex flex-col gap-5 lg:col-span-7">{heading}</div>
+              <div class="lg:col-span-5 lg:self-center">{points}</div>
+              <figure class="lg:col-span-12">
+                <div class="bg-surface ring-outline-variant overflow-hidden rounded-lg ring-1">
+                  {shot}
+                </div>
+                {caption}
+              </figure>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <!-- The one promise worth a band of its own -->
+  <section class="bg-inverse-surface text-inverse-on-surface" aria-labelledby="privacy-title">
+    <div class="wrap grid grid-cols-1 gap-10 py-14 md:py-20 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-5">
+        <h2 class="text-3xl" id="privacy-title">{t.privacy.title}</h2>
+        <p class="mt-4 max-w-prose text-[var(--inverse-on-surface-variant)]">{t.privacy.intro}</p>
+        <a class="btn btn-inverse mt-8" href={pathFor('privacy', lang)}>{t.privacy.link}</a>
+      </div>
+
+      <dl class="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2 lg:col-span-7">
+        {
+          t.privacy.facts.map((fact) => (
+            <div class="border-t border-[var(--outline)] pt-4">
+              <dt class="font-medium">{fact.term}</dt>
+              <dd class="mt-1 text-sm text-[var(--inverse-on-surface-variant)]">
+                {fact.detail}
+                {fact.link && (
+                  <>
+                    {' '}
+                    <a class="link link-inverse" href={linkUrl[fact.link]}>
+                      {linkUrl[fact.link].replace('https://', '')}
+                    </a>
+                  </>
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- Questions the app's own platform notes answer -->
+  <section class="border-outline-variant border-t" aria-labelledby="faq-title">
+    <div class="wrap grid grid-cols-1 gap-8 py-12 md:py-20 lg:grid-cols-12 lg:gap-12">
+      <h2 class="text-3xl lg:col-span-4" id="faq-title">{t.faq.title}</h2>
+      <div class="border-outline-variant border-b lg:col-span-8">
+        {
+          t.faq.items.map((item) => (
+            <details class="faq-item">
+              <summary>
+                {item.q}
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <p class="text-on-surface-variant max-w-prose pb-5">{item.a}</p>
+            </details>
+          ))
+        }
+        <p class="text-on-surface-variant max-w-prose pt-6">
+          {faqBefore}
+          <a class="link" href={pathFor('terms', lang)}>
+            {t.footer.terms}
+          </a>
+          {faqAfter}
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  /* The bar above the tagline on the app's own home screen. */
+  .spectrum-bar {
+    display: block;
+    width: 48px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--gradient-spectrum);
+  }
+  /* Links on the inverse band: its own colours, still above WCAG AA. */
+  .link-inverse {
+    color: var(--inverse-on-surface);
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { dictionaries, pageTitle, pathFor } from '../i18n';
+
+const id = dictionaries.id;
+const en = dictionaries.en;
+---
+
+<Base lang="id" title={pageTitle(id.notFound.title, 'id')} description={id.notFound.body}>
+  <div class="wrap py-16 md:py-24">
+    <p class="text-6xl">404</p>
+    <div class="mt-6 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-12">
+      <section lang="id">
+        <h1 class="text-2xl">{id.notFound.title}</h1>
+        <p class="text-on-surface-variant mt-2">{id.notFound.body}</p>
+        <ul class="mt-6 flex flex-wrap gap-3">
+          <li>
+            <a class="btn btn-secondary btn-sm" href={pathFor('home', 'id')}>{id.notFound.home}</a>
+          </li>
+          <li>
+            <a class="btn btn-secondary btn-sm" href={pathFor('download', 'id')}
+              >{id.notFound.download}</a
+            >
+          </li>
+        </ul>
+      </section>
+
+      <section lang="en">
+        <h2 class="text-2xl">{en.notFound.title}</h2>
+        <p class="text-on-surface-variant mt-2">{en.notFound.body}</p>
+        <ul class="mt-6 flex flex-wrap gap-3">
+          <li>
+            <a class="btn btn-secondary btn-sm" href={pathFor('home', 'en')}>{en.notFound.home}</a>
+          </li>
+          <li>
+            <a class="btn btn-secondary btn-sm" href={pathFor('download', 'en')}
+              >{en.notFound.download}</a
+            >
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</Base>

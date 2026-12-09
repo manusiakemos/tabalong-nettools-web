@@ -1,0 +1,476 @@
+@import 'tailwindcss';
+
+/*
+ * Antigravity tokens, the same file the app ships
+ * (net-tools/app/src/styles/antigravity/tokens.css). Copy it over again to update.
+ */
+@import './antigravity/tokens.css';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/*
+ * Self-hosted fonts, the same files the app bundles. Latin and Latin Extended
+ * cover Indonesian and English, so the other subsets are not loaded.
+ */
+@font-face {
+  font-family: 'Google Sans Flex Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url('@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Google Sans Flex Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url('@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Google Sans Code';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/google-sans-code/files/google-sans-code-latin-400-normal.woff2')
+    format('woff2');
+}
+
+/*
+ * Site-only tokens.
+ * - --link-strong: the Antigravity link blue (#1a73e8) falls below WCAG AA on
+ *   container surfaces and in dark mode, so inline links use a darker blue in
+ *   light mode and a lighter one in dark mode (both measured above 8:1).
+ * - --inverse-on-surface-variant: secondary text for the inverse band.
+ */
+:root {
+  --link-strong: #0b57d0;
+  --inverse-on-surface-variant: var(--grey-300);
+}
+[data-theme='dark'] {
+  --link-strong: #8ab4f8;
+  --inverse-on-surface-variant: var(--grey-800);
+}
+
+/* Semantic colours point at variables, so they follow the active theme. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-higher: var(--surface-container-higher);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-inverse-on-surface-variant: var(--inverse-on-surface-variant);
+  --color-link: var(--link-strong);
+  --color-accent-blue: var(--accent-blue);
+}
+
+/*
+ * Static scales in rem (Antigravity px values / 16) so text follows the
+ * visitor's browser font size.
+ */
+@theme {
+  --font-sans:
+    'Google Sans Flex Variable', 'Google Sans Flex', 'Google Sans', -apple-system, system-ui,
+    sans-serif;
+  --font-mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-weight-ui: 450;
+
+  --text-xs: 0.78125rem;
+  --text-xs--line-height: 0.96875rem;
+  --text-xs--letter-spacing: 0.11px;
+  --text-sm: 0.90625rem;
+  --text-sm--line-height: 1.31375rem;
+  --text-sm--letter-spacing: 0.16px;
+  --text-base: 1.09375rem;
+  --text-base--line-height: 1.58625rem;
+  --text-base--letter-spacing: 0.18px;
+  --text-md: 1.25rem;
+  --text-md--line-height: 1.625rem;
+  --text-md--letter-spacing: -0.05px;
+  --text-lg: 1.375rem;
+  --text-lg--line-height: 1.54rem;
+  --text-lg--letter-spacing: -0.08px;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.62rem;
+  --text-xl--letter-spacing: -0.07px;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.89rem;
+  --text-2xl--letter-spacing: -0.1px;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.12rem;
+  --text-3xl--letter-spacing: -0.15px;
+  --text-4xl: 2.625rem;
+  --text-4xl--line-height: 2.73rem;
+  --text-4xl--letter-spacing: -0.73px;
+  --text-5xl: 3.375rem;
+  --text-5xl--line-height: 3.51rem;
+  --text-5xl--letter-spacing: -0.95px;
+  --text-6xl: 4.5rem;
+  --text-6xl--line-height: 4.5rem;
+  --text-6xl--letter-spacing: -1.44px;
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2.25rem;
+  --radius-2xl: 3rem;
+
+  --shadow-sm: 0 2px 8px 0 rgba(18, 19, 23, 0.04);
+  --shadow-md: 0 14px 36px -4px rgba(0, 0, 0, 0.14), 0 4px 12px -2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 40px 0 rgba(0, 0, 0, 0.12), 0 3px 10px 0 rgba(0, 0, 0, 0.04);
+
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* Hover colour changes: 150 ms ease-out-quad */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--outline-variant);
+  }
+  html {
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: var(--surface);
+    color-scheme: light;
+    transition: background-color var(--duration-base) var(--ease-out-quart);
+  }
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  body {
+    overflow-wrap: break-word;
+    background-color: var(--surface);
+    color: var(--on-surface);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--weight-regular);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: var(--weight-ui);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .link {
+    color: var(--link-strong);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--link-strong) 40%, transparent);
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color var(--duration-fast) var(--ease-out-quad);
+  }
+  .link:hover {
+    text-decoration-color: var(--link-strong);
+  }
+  /* A link inside a sentence keeps its line height but gets a 44 px tall hit area. */
+  .link:not(.inline-flex) {
+    padding-block: 0.6875rem;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--state-focus);
+  }
+
+  /* Controls say they can be used; disabled ones say they cannot. */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  [role='switch'] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* The theme toggle needs JavaScript, so it stays hidden until the inline script runs. */
+@utility needs-js {
+  display: none;
+}
+html.js .needs-js {
+  display: inline-flex;
+}
+
+/* Each theme shows its own half of a pair (.only-light / .only-dark). */
+[data-theme='light'] .only-dark {
+  display: none;
+}
+[data-theme='dark'] .only-light {
+  display: none;
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: -100%;
+    left: 1rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .skip-link:focus {
+    top: 0.5rem;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+  }
+
+  /* Pill buttons (Antigravity .btn) */
+  .btn {
+    --h: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--h);
+    padding: 0 1.5rem;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: var(--weight-ui);
+    letter-spacing: 0.16px;
+    line-height: 1.4667;
+    /* A label wraps instead of pushing the page wide when the text is enlarged. */
+    padding-block: 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    isolation: isolate;
+    transition:
+      background-color var(--duration-fast) var(--ease-out-quad),
+      border-color var(--duration-fast) var(--ease-out-quad),
+      color var(--duration-fast) var(--ease-out-quad),
+      transform var(--duration-fast) var(--ease-out-quad);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-sm {
+    --h: 2.25rem;
+    padding: 0 1rem;
+    font-size: var(--text-sm);
+  }
+  .btn-icon {
+    width: var(--h);
+    padding: 0;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+  .btn-secondary {
+    background: var(--secondary);
+    border-color: var(--outline-variant);
+    color: var(--on-surface);
+  }
+  .btn-secondary:hover {
+    background: var(--secondary-hover);
+  }
+  .btn-text {
+    background: transparent;
+    color: var(--on-surface-variant);
+    padding: 0 1rem;
+  }
+  .btn-text:hover {
+    background: var(--state-hover);
+    color: var(--on-surface);
+  }
+  .btn-text:active {
+    background: var(--state-pressed);
+  }
+  .btn-text[aria-current='page'] {
+    color: var(--on-surface);
+    font-weight: var(--weight-medium);
+  }
+  .btn-inverse {
+    background: var(--inverse-on-surface);
+    color: var(--inverse-surface);
+  }
+  .btn-inverse:hover {
+    opacity: 0.86;
+  }
+
+  /* Sticky top bar (Antigravity .topbar): blur on this one element only, to keep content visible under the bar. */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--overlay);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
+  }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: var(--nav-height);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: var(--weight-ui);
+    letter-spacing: -0.1px;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Media card whose edge lets the brand spectrum through (Antigravity .glow) */
+  .glow {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-xl);
+    background: var(--gradient-glow);
+    padding: 0.5rem;
+  }
+  .glow > * {
+    border-radius: calc(var(--radius-xl) - 0.5rem);
+  }
+
+  .notice {
+    border-radius: var(--radius-md);
+    background: var(--surface-container);
+    padding: 1rem 1.25rem;
+  }
+
+  .panel {
+    border-radius: var(--radius-lg);
+    background: var(--surface-container);
+  }
+
+  /* FAQ: native details/summary, no script needed */
+  .faq-item {
+    border-top: 1px solid var(--outline-variant);
+  }
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding-block: 1rem;
+    font-weight: var(--weight-medium);
+    list-style: none;
+    border-radius: var(--radius-xs);
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item summary svg {
+    flex: none;
+    transition: transform var(--duration-base) var(--ease-out-quint);
+  }
+  .faq-item[open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  /* Long-form pages: privacy policy and terms */
+  .legal {
+    max-width: 68ch;
+  }
+  .legal h2 {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--text-xl--letter-spacing);
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .legal p,
+  .legal li {
+    line-height: 1.6;
+  }
+  .legal ul {
+    list-style: disc;
+    padding-left: 1.375rem;
+    margin-block: 0.5rem;
+  }
+  .legal li {
+    margin-block: 0.375rem;
+  }
+  .legal code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+
+  /* Touch screens get 44 px buttons; 36 px is for pointers only. */
+  @media (max-width: 767px) {
+    .btn-sm {
+      --h: 2.75rem;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .glow {
+      border-radius: 1.5rem;
+      padding: 0.375rem;
+    }
+    .glow > * {
+      border-radius: 1.125rem;
+    }
+  }
+}

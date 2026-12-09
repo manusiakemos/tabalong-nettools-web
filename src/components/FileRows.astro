@@ -1,0 +1,46 @@
+---
+import Download from '@lucide/astro/icons/download';
+import type { InstallerRow } from '../lib/downloads.ts';
+
+interface Props {
+  /** Platform name used in the accessible names of the download links, for example "macOS". */
+  platform: string;
+  rows: InstallerRow[];
+  /** "Download" */
+  get: string;
+  /** "Not available yet", shown while the file has no release. */
+  unavailable: string;
+}
+
+const { platform, rows, get, unavailable } = Astro.props;
+---
+
+<ul class="mt-6 flex flex-col">
+  {
+    rows.map(({ label, kind, file }) => (
+      <li class="border-outline-variant flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t py-4 first:border-t-0 first:pt-0">
+        <div class="min-w-0">
+          <p class="font-medium">{label}</p>
+          <p class="text-on-surface-variant text-sm">
+            {kind}
+            {file && <span aria-hidden="true"> · </span>}
+            {file && file.size}
+          </p>
+        </div>
+        {file ? (
+          // Every link says which file it gets, because the visible label alone is the same four times.
+          <a
+            class="btn btn-primary btn-sm"
+            href={file.url}
+            aria-label={`${get}: ${platform}, ${label}`}
+          >
+            <Download size={16} aria-hidden="true" />
+            {get}
+          </a>
+        ) : (
+          <p class="text-on-surface-variant text-sm">{unavailable}</p>
+        )}
+      </li>
+    ))
+  }
+</ul>
