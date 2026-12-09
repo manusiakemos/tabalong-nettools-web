@@ -92,8 +92,8 @@ const languageHref = pathFor(route ?? 'home', other);
 </header>
 
 <script>
-  // Closes the header menu on Escape (focus back on its button), on a click
-  // outside it, and after a link inside it is followed.
+  // Closes the header menu on Escape (focus back on its button), when focus or
+  // a click goes outside it, and after a link inside it is followed.
   for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-nav-menu]')) {
     const summary = menu.querySelector('summary');
     const close = (refocus: boolean) => {
@@ -103,6 +103,11 @@ const languageHref = pathFor(route ?? 'home', other);
     };
     menu.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') close(true);
+    });
+    // An open panel would cover the content that focus moved to (WCAG 2.4.11).
+    menu.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !menu.contains(next)) close(false);
     });
     document.addEventListener('click', (event) => {
       if (!menu.contains(event.target as Node)) close(false);

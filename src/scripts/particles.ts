@@ -24,6 +24,13 @@ const REPEL_RADIUS = 140;
 const REPEL_FORCE = 2600;
 /** How fast a scattered particle returns to its own drift, per second. */
 const SETTLE_RATE = 1.6;
+/**
+ * 30 fps is plenty for slow drift, and halves the work of the glass panel's
+ * backdrop blur, which is recomputed every time the canvas behind it changes.
+ */
+const FRAME_MS = 1000 / 30;
+/** A tap scatters the particles for this long before they settle back. */
+const TOUCH_HOLD_MS = 600;
 
 interface Particle {
   x: number;
@@ -193,11 +200,13 @@ export function startParticles(hero: HTMLElement): void {
   }
 
   function tick(time: number) {
-    const seconds = Math.min(0.05, (time - last) / 1000);
+    frame = requestAnimationFrame(tick);
+    // last can be ahead of the first frame's timestamp after a resume.
+    if (time - last < FRAME_MS - 2) return;
+    const seconds = Math.max(0, Math.min(0.05, (time - last) / 1000));
     last = time;
     step(seconds, time);
     draw();
-    frame = requestAnimationFrame(tick);
   }
 
   const animating = () => !paused && onScreen && !document.hidden && !reducedMotion.matches;
@@ -218,19 +227,30 @@ export function startParticles(hero: HTMLElement): void {
     }
   }
 
-  // Pointer position relative to the canvas; touch only counts while the finger is down.
-  hero.addEventListener('pointermove', (event) => {
+  // Pointer position relative to the canvas. A mouse or pen scatters while it
+  // hovers; a finger scatters where it touches down, for a moment after the tap
+  // (a drag becomes a scroll, which cancels the pointer).
+  let release = 0;
+  const follow = (event: PointerEvent) => {
     const box = canvas.getBoundingClientRect();
     pointer.x = event.clientX - box.left;
     pointer.y = event.clientY - box.top;
     pointer.active = true;
-  });
-  for (const type of ['pointerleave', 'pointerup', 'pointercancel']) {
-    hero.addEventListener(type, (event) => {
-      if (type !== 'pointerup' || (event as PointerEvent).pointerType !== 'mouse')
-        pointer.active = false;
-    });
-  }
+    window.clearTimeout(release);
+  };
+  const letGo = (event: PointerEvent) => {
+    window.clearTimeout(release);
+    if (event.pointerType === 'touch') {
+      release = window.setTimeout(() => (pointer.active = false), TOUCH_HOLD_MS);
+    } else if (event.type !== 'pointerup') {
+      pointer.active = false;
+    }
+  };
+  hero.addEventListener('pointerdown', follow);
+  hero.addEventListener('pointermove', follow);
+  hero.addEventListener('pointerleave', letGo);
+  hero.addEventListener('pointerup', letGo);
+  hero.addEventListener('pointercancel', letGo);
 
   toggle?.addEventListener('click', () => {
     paused = !paused;
@@ -253,6 +273,8 @@ export function startParticles(hero: HTMLElement): void {
   document.addEventListener('visibilitychange', sync);
   reducedMotion.addEventListener('change', () => {
     sync();
+    // The pause button appears or disappears, so its keep-clear box changes.
+    measure();
     draw();
   });
   // The theme decides the particle opacity; redraw once when it changes.

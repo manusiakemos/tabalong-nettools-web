@@ -116,7 +116,7 @@ const checksums = releaseChecksums(release);
         <div class="mt-6">
           {
             STORE_URLS.ios ? (
-              <a class="btn btn-secondary btn-sm" href={STORE_URLS.ios}>
+              <a class="btn btn-secondary btn-sm" href={STORE_URLS.ios} data-download>
                 {d.get}
                 <ExternalLink size={18} stroke-width={1.75} aria-hidden="true" />
               </a>
@@ -139,7 +139,7 @@ const checksums = releaseChecksums(release);
         <div class="mt-6">
           {
             STORE_URLS.android ? (
-              <a class="btn btn-secondary btn-sm" href={STORE_URLS.android}>
+              <a class="btn btn-secondary btn-sm" href={STORE_URLS.android} data-download>
                 {d.get}
                 <ExternalLink size={18} stroke-width={1.75} aria-hidden="true" />
               </a>
