@@ -1,0 +1,52 @@
+---
+import { localeTag, otherLang, useDictionary, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Canonical path of this page; leave out on the 404 page. */
+  path?: string;
+  /** Same page in every language: `[lang, path]` pairs. Leave out on the 404 page. */
+  alternates?: { lang: Lang; path: string }[];
+}
+
+const { lang, title, description, path, alternates = [] } = Astro.props;
+const t = useDictionary(lang);
+const absolute = (route: string) => new URL(route, Astro.site).href;
+const ogImage = absolute('/og.png');
+const defaultHref = alternates.find(({ lang: code }) => code === 'id')?.path ?? path;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#f8f9fc" />
+{path && <link rel="canonical" href={absolute(path)} />}
+{
+  alternates.map(({ lang: code, path: route }) => (
+    <link rel="alternate" hreflang={code} href={absolute(route)} />
+  ))
+}
+{
+  /* Search engines send visitors without a language preference to Indonesian, the default locale. */
+}
+{defaultHref && <link rel="alternate" hreflang="x-default" href={absolute(defaultHref)} />}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={t.meta.siteName} />
+<meta property="og:locale" content={localeTag[lang]} />
+<meta property="og:locale:alternate" content={localeTag[otherLang(lang)]} />
+{path && <meta property="og:url" content={absolute(path)} />}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={t.meta.siteName} />
+<meta name="twitter:card" content="summary_large_image" />

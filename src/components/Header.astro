@@ -1,0 +1,74 @@
+---
+import { languages, otherLang, pathFor, useDictionary, type Lang, type RouteName } from '../i18n';
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
+import AppMark from './AppMark.astro';
+
+interface Props {
+  lang: Lang;
+  /** Page the header is on, to mark the current section. Leave out when nothing is current (404). */
+  route?: RouteName;
+}
+
+const { lang, route } = Astro.props;
+const t = useDictionary(lang);
+const other = otherLang(lang);
+const current = (name: RouteName) => (route === name ? 'page' : undefined);
+// The tool list lives on the home page, below the fold.
+const toolsHref = route === 'home' ? '#alat' : `${pathFor('home', lang).replace(/\/$/, '')}/#alat`;
+---
+
+<header class="topbar">
+  <div class="wrap">
+    <nav class="nav" aria-label={t.nav.label}>
+      <a class="brand" href={pathFor('home', lang)}>
+        <AppMark size={22} />
+        <span>{t.meta.siteName}</span>
+      </a>
+
+      <div class="ml-auto flex items-center gap-1">
+        <a
+          class="btn btn-text hidden md:inline-flex"
+          href={toolsHref}
+          aria-current={current('home')}>{t.nav.tools}</a
+        >
+        <a
+          class="btn btn-text hidden md:inline-flex"
+          href={pathFor('download', lang)}
+          aria-current={current('download')}
+        >
+          {t.nav.download}
+        </a>
+        <a
+          class="btn btn-text hidden md:inline-flex"
+          href={pathFor('privacy', lang)}
+          aria-current={current('privacy')}>{t.nav.privacy}</a
+        >
+
+        <a
+          class="btn btn-text"
+          href={pathFor(route ?? 'home', other)}
+          lang={other}
+          hreflang={other}
+          aria-label={languages[other]}
+        >
+          <span class="sm:hidden" aria-hidden="true">{other.toUpperCase()}</span>
+          <span class="hidden sm:inline">{languages[other]}</span>
+        </a>
+
+        <!-- Only the label of the other theme is rendered, so it names the button. -->
+        <button
+          id="theme-toggle"
+          class="btn btn-text btn-icon needs-js"
+          type="button"
+          title={t.theme.label}
+        >
+          <span class="only-light sr-only">{t.theme.toDark}</span>
+          <Moon size={18} aria-hidden="true" class="only-light" />
+          <span class="only-dark sr-only">{t.theme.toLight}</span>
+          <Sun size={18} aria-hidden="true" class="only-dark" />
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>

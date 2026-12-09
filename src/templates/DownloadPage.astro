@@ -1,0 +1,251 @@
+---
+import Base from '../layouts/Base.astro';
+import { pageTitle, useDictionary, type Lang } from '../i18n';
+import { formatDate, formatMb } from '../lib/format.ts';
+import { getLatestRelease, type ReleaseAsset } from '../lib/releases.ts';
+import FileRows from '../components/FileRows.astro';
+import { APP_RELEASES_URL, APP_REPO_URL, STORE_URLS } from '../lib/site.ts';
+import Check from '@lucide/astro/icons/check';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import ExternalLink from '@lucide/astro/icons/external-link';
+
+interface Props {
+  lang: Lang;
+}
+
+/** A downloadable file, or null while the release that should contain it is not out. */
+interface File {
+  href: string;
+  size: string;
+}
+
+interface Row {
+  label: string;
+  kind: string;
+  file: File | null;
+}
+
+const { lang } = Astro.props;
+const t = useDictionary(lang);
+const d = t.download;
+const latest = await getLatestRelease();
+const release = latest.state === 'found' ? latest.release : null;
+
+const file = (asset: ReleaseAsset | null): File | null =>
+  asset ? { href: asset.url, size: formatMb(asset.size, lang) } : null;
+
+const macos: Row[] = [
+  {
+    label: d.platforms.macos.arm,
+    kind: d.platforms.macos.kind,
+    file: file(release?.macArm ?? null),
+  },
+  {
+    label: d.platforms.macos.intel,
+    kind: d.platforms.macos.kind,
+    file: file(release?.macIntel ?? null),
+  },
+];
+const windows: Row[] = [
+  {
+    label: d.platforms.windows.setup,
+    kind: d.platforms.windows.kindExe,
+    file: file(release?.windowsSetup ?? null),
+  },
+  {
+    label: d.platforms.windows.msi,
+    kind: d.platforms.windows.kindMsi,
+    file: file(release?.windowsMsi ?? null),
+  },
+];
+const checksums = [
+  release?.macArm,
+  release?.macIntel,
+  release?.windowsSetup,
+  release?.windowsMsi,
+].filter((asset): asset is ReleaseAsset => Boolean(asset?.digest));
+---
+
+<Base lang={lang} route="download" title={pageTitle(d.title, lang)} description={d.intro}>
+  <div class="wrap py-12 md:py-20">
+    <h1 class="max-w-3xl text-4xl md:text-5xl">{d.title}</h1>
+    <p class="text-on-surface-variant mt-4 max-w-prose">{d.intro}</p>
+
+    {
+      release ? (
+        <p class="notice mt-8 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span class="font-medium">
+            {d.latest}: {release.version}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {d.published} {formatDate(release.publishedAt, lang)}
+          </span>
+          <span aria-hidden="true">·</span>
+          <a class="link" href={release.notesUrl}>
+            {d.notes}
+          </a>
+        </p>
+      ) : (
+        <div class="notice mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-medium">{d.none.title}</p>
+            <p class="text-on-surface-variant">{d.none.body}</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href={APP_RELEASES_URL}>
+            {d.watch}
+            <ExternalLink size={16} aria-hidden="true" />
+          </a>
+        </div>
+      )
+    }
+
+    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <article class="panel p-6 md:p-8" data-platform="macos">
+        <p class="for-you mb-3 inline-flex items-center gap-1.5 text-sm font-medium" hidden>
+          <Check size={16} aria-hidden="true" />
+          {d.forYourDevice}
+        </p>
+        <h2 class="text-xl">{d.platforms.macos.name}</h2>
+        <p class="text-on-surface-variant mt-1 text-sm">{d.platforms.macos.requirement}</p>
+        <FileRows rows={macos} unavailable={d.unavailable} get={d.get} />
+      </article>
+
+      <article class="panel p-6 md:p-8" data-platform="windows">
+        <p class="for-you mb-3 inline-flex items-center gap-1.5 text-sm font-medium" hidden>
+          <Check size={16} aria-hidden="true" />
+          {d.forYourDevice}
+        </p>
+        <h2 class="text-xl">{d.platforms.windows.name}</h2>
+        <p class="text-on-surface-variant mt-1 text-sm">{d.platforms.windows.requirement}</p>
+        <FileRows rows={windows} unavailable={d.unavailable} get={d.get} />
+      </article>
+
+      <article class="panel p-6 md:p-8" data-platform="ios">
+        <p class="for-you mb-3 inline-flex items-center gap-1.5 text-sm font-medium" hidden>
+          <Check size={16} aria-hidden="true" />
+          {d.forYourDevice}
+        </p>
+        <h2 class="text-xl">{d.platforms.ios.name}</h2>
+        <p class="text-on-surface-variant mt-1 text-sm">{d.platforms.ios.requirement}</p>
+        <div class="mt-6">
+          {
+            STORE_URLS.ios ? (
+              <a class="btn btn-secondary btn-sm" href={STORE_URLS.ios}>
+                {d.get}
+                <ExternalLink size={16} aria-hidden="true" />
+              </a>
+            ) : (
+              <p class="text-on-surface-variant text-sm">
+                {d.comingSoon.replace('{store}', d.platforms.ios.store)}
+              </p>
+            )
+          }
+        </div>
+      </article>
+
+      <article class="panel p-6 md:p-8" data-platform="android">
+        <p class="for-you mb-3 inline-flex items-center gap-1.5 text-sm font-medium" hidden>
+          <Check size={16} aria-hidden="true" />
+          {d.forYourDevice}
+        </p>
+        <h2 class="text-xl">{d.platforms.android.name}</h2>
+        <p class="text-on-surface-variant mt-1 text-sm">{d.platforms.android.requirement}</p>
+        <div class="mt-6">
+          {
+            STORE_URLS.android ? (
+              <a class="btn btn-secondary btn-sm" href={STORE_URLS.android}>
+                {d.get}
+                <ExternalLink size={16} aria-hidden="true" />
+              </a>
+            ) : (
+              <p class="text-on-surface-variant text-sm">
+                {d.comingSoon.replace('{store}', d.platforms.android.store)}
+              </p>
+            )
+          }
+        </div>
+      </article>
+    </div>
+
+    {
+      checksums.length > 0 && (
+        <details class="faq-item border-outline-variant mt-10 border-t">
+          <summary>
+            {d.checksum}
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          <div class="pb-6 text-sm">
+            <p class="text-on-surface-variant max-w-prose">{d.checksumHelp}</p>
+            <ul class="mt-4 flex flex-col gap-4">
+              {checksums.map((asset) => (
+                <li class="flex flex-col gap-1">
+                  <p class="font-medium">{asset.name}</p>
+                  <code class="text-on-surface-variant font-mono text-xs break-all">
+                    {asset.digest}
+                  </code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      )
+    }
+
+    <section class="mt-12 max-w-prose" aria-labelledby="install-notes">
+      <h2 class="text-2xl" id="install-notes">{d.install.title}</h2>
+      <p class="text-on-surface-variant mt-2">{d.install.intro}</p>
+      <div class="mt-6 flex flex-col gap-4">
+        <div class="notice">
+          <p class="font-medium">{d.install.macos.title}</p>
+          <p class="text-on-surface-variant mt-1">{d.install.macos.body}</p>
+        </div>
+        <div class="notice">
+          <p class="font-medium">{d.install.windows.title}</p>
+          <p class="text-on-surface-variant mt-1">{d.install.windows.body}</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="mt-12 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+      <a class="link inline-flex min-h-11 items-center gap-1 md:min-h-0" href={APP_RELEASES_URL}>
+        {d.allReleases}
+        <ExternalLink size={14} aria-hidden="true" />
+      </a>
+      <a class="link inline-flex min-h-11 items-center gap-1 md:min-h-0" href={APP_REPO_URL}>
+        {d.source}
+        <ExternalLink size={14} aria-hidden="true" />
+      </a>
+    </p>
+  </div>
+</Base>
+
+<style is:global>
+  /* Highlight for the platform that matches the visitor's system (set by the script below). */
+  [data-platform][data-current] {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+</style>
+
+<script>
+  // Marks the platform that matches the visitor's system. The page works
+  // without this; it only tells most visitors which card is theirs.
+  // `userAgentData` is Chrome-only, so it is not in TypeScript's DOM types.
+  const { userAgentData } = navigator as Navigator & { userAgentData?: { platform?: string } };
+  const platform = userAgentData?.platform ?? navigator.userAgent;
+  // iPadOS reports itself as a Mac.
+  const iPad = /mac/i.test(platform) && navigator.maxTouchPoints > 1;
+  const current = /android/i.test(platform)
+    ? 'android'
+    : iPad || /iphone|ipad|ipod/i.test(platform)
+      ? 'ios'
+      : /win/i.test(platform)
+        ? 'windows'
+        : /mac/i.test(platform)
+          ? 'macos'
+          : null;
+  const card = current && document.querySelector<HTMLElement>(`[data-platform="${current}"]`);
+  card?.setAttribute('data-current', '');
+  card?.querySelector('.for-you')?.removeAttribute('hidden');
+</script>
