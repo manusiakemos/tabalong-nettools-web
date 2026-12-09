@@ -88,6 +88,8 @@ Astro menghitung hash untuk skrip dan gaya yang diprosesnya. Skrip yang disematk
 Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(source).digest('base64')}`);
 ```
 
+`_headers` juga mengirim `Cache-Control: ... no-transform`. Zona `tabalongkab.go.id` memakai Web Analytics dengan pemasangan otomatis, dan tanpa header ini Cloudflare menyuntikkan skrip analitik ke setiap halaman, yang bertentangan dengan kebijakan privasi dan diblokir CSP.
+
 Kalau menambah skrip atau gaya inline, buka situs hasil build dan periksa konsol: ada pelanggaran CSP kalau muncul pesan "Refused to ...".
 
 ## Data unduhan

@@ -52,6 +52,16 @@
  * - --inverse-on-surface-variant: secondary text for the inverse band.
  */
 :root {
+  /*
+   * tokens.css sets --font-sans/--font-mono on :root outside any layer, which
+   * beats Tailwind's @theme values; restate them here with the self-hosted
+   * family first, or browsers without Google Sans installed fall back to
+   * system fonts.
+   */
+  --font-sans:
+    'Google Sans Flex Variable', 'Google Sans Flex', 'Google Sans', -apple-system, system-ui,
+    sans-serif;
+  --font-mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, monospace;
   --link-strong: #0b57d0;
   --inverse-on-surface-variant: var(--grey-300);
 }
