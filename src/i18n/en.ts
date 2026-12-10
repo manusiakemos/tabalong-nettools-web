@@ -6,7 +6,7 @@ const en: typeof id = {
     siteName: 'Tabalong NetTools',
     title: 'Tabalong NetTools: network diagnostic tools',
     description:
-      'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, LAN Scan, and HTTP Benchmark in one app for macOS, Windows, iOS, and Android. Free, no account, results stored on your device.',
+      'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, and HTTP Benchmark in one app for macOS, Windows, iOS, and Android. Free, no account, results stored on your device.',
   },
 
   nav: {
@@ -26,7 +26,7 @@ const en: typeof id = {
 
   hero: {
     title: 'Network tools, stored on your device',
-    lead: 'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, LAN Scan, and HTTP Benchmark in one app. Free, no account, for macOS, Windows, iOS, and Android.',
+    lead: 'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, and HTTP Benchmark in one app. Free, no account, for macOS, Windows, iOS, and Android.',
     primary: 'Download for desktop',
     secondary: 'See the tools',
     platforms:
@@ -40,7 +40,7 @@ const en: typeof id = {
   },
 
   tools: {
-    title: 'Eight tools in one app',
+    title: 'Nine tools in one app',
     intro:
       'Pick a tool, enter a target, and start. Results stream in while the task runs and can be stopped at any time. Every task is saved to Recent Tasks.',
     items: [
@@ -50,6 +50,7 @@ const en: typeof id = {
       { key: 'portscan', name: 'Port Scan', desc: 'Check which TCP ports are open', note: '' },
       { key: 'whois', name: 'Whois', desc: 'Domain and IP registration data', note: '' },
       { key: 'telnet', name: 'Telnet', desc: 'Interactive TCP terminal', note: '' },
+      { key: 'ssh', name: 'SSH', desc: 'Secure terminal and files over SFTP', note: '' },
       { key: 'lanscan', name: 'LAN Scan', desc: 'Find devices on the local network', note: '' },
       {
         key: 'httpbench',
@@ -77,7 +78,7 @@ const en: typeof id = {
       },
       {
         title: 'Find the ports that are open',
-        body: 'Port Scan checks TCP ports one by one, in ranges, or through web, mail, database, and remote access presets. Telnet opens an interactive TCP connection for inspecting network devices or raw services.',
+        body: 'Port Scan checks TCP ports one by one, in ranges, or through web, mail, database, and remote access presets. Telnet opens an interactive TCP connection for inspecting network devices or raw services. SSH opens an encrypted terminal on a server, and over the same connection you can manage files with SFTP.',
         points: [
           'Open, closed, or filtered status for every port',
           'Common service detection and banner grabbing',
@@ -117,6 +118,11 @@ const en: typeof id = {
         term: 'IP country flags',
         detail:
           'Public IP addresses in results are sent to api.country.is to show their flag. Local IPs are never sent, and the feature can be turned off.',
+      },
+      {
+        term: 'SSH credentials in the keychain',
+        detail:
+          'SSH passwords and private keys you save go into the system keychain, never into the app database. SSH terminal output is not kept in history.',
       },
       {
         term: 'Open source',
@@ -241,9 +247,12 @@ const en: typeof id = {
         heading: 'Data stored on your device',
         paragraphs: [
           'The app stores your task history with its results, your server list, and your settings in a local database inside the app’s data folder.',
-          'In this version local storage is not encrypted by the app. It relies on the built-in encryption of your device’s operating system.',
+          'SSH passwords and private keys you save go into the operating system’s keychain: Keychain on macOS and iOS, Credential Manager on Windows, and a Keystore-backed store on Android. These secrets never enter the app database, task history, or exported files. The database only records the credential name, the user name, and the fingerprints of SSH host keys you have accepted.',
+          'Apart from the secrets in the keychain, local storage in this version is not encrypted by the app. It relies on the built-in encryption of your device’s operating system.',
         ],
         list: [
+          'SSH terminal output is not kept in task history, because it can contain tokens or the contents of private files.',
+          'SSH credentials you delete are also removed from the keychain.',
           'Tasks and servers you delete in the app are deleted from storage.',
           'How long task history is kept can be set in Settings.',
         ],
@@ -324,6 +333,7 @@ const en: typeof id = {
         heading: 'Telnet is not encrypted',
         paragraphs: [
           'Telnet connections are not encrypted. Anything sent over Telnet, including user names and passwords, can be read on the network. Do not send credentials over a network you do not trust.',
+          'To sign in to a server, use SSH. Its connection is encrypted, and the server’s host key is checked every time you connect.',
         ],
         list: [],
         links: [],

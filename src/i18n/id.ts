@@ -17,7 +17,7 @@ export interface LegalDoc {
 }
 
 export type ToolKey =
-  'ping' | 'traceroute' | 'dns' | 'portscan' | 'whois' | 'telnet' | 'lanscan' | 'httpbench';
+  'ping' | 'traceroute' | 'dns' | 'portscan' | 'whois' | 'telnet' | 'ssh' | 'lanscan' | 'httpbench';
 
 interface ToolItem {
   key: ToolKey;
@@ -84,7 +84,7 @@ interface Faq {
  * (net-tools/app/src/i18n/id.ts) so the website and the app say the same thing.
  */
 const tools: Tools = {
-  title: 'Delapan alat dalam satu aplikasi',
+  title: 'Sembilan alat dalam satu aplikasi',
   intro:
     'Pilih alatnya, isi targetnya, lalu mulai. Hasil muncul bertahap selagi tugas berjalan dan bisa dihentikan kapan saja. Setiap tugas tersimpan di Riwayat Tugas.',
   items: [
@@ -104,6 +104,7 @@ const tools: Tools = {
     { key: 'portscan', name: 'Port Scan', desc: 'Periksa port TCP yang terbuka', note: '' },
     { key: 'whois', name: 'Whois', desc: 'Data pendaftaran domain dan IP', note: '' },
     { key: 'telnet', name: 'Telnet', desc: 'Terminal TCP interaktif', note: '' },
+    { key: 'ssh', name: 'SSH', desc: 'Terminal aman dan berkas lewat SFTP', note: '' },
     { key: 'lanscan', name: 'LAN Scan', desc: 'Temukan perangkat di jaringan lokal', note: '' },
     {
       key: 'httpbench',
@@ -131,7 +132,7 @@ const features: Features = {
     },
     {
       title: 'Cari port yang terbuka',
-      body: 'Port Scan memeriksa port TCP satu per satu, per rentang, atau lewat preset web, mail, database, dan remote access. Telnet membuka koneksi TCP interaktif untuk memeriksa perangkat jaringan atau layanan mentah.',
+      body: 'Port Scan memeriksa port TCP satu per satu, per rentang, atau lewat preset web, mail, database, dan remote access. Telnet membuka koneksi TCP interaktif untuk memeriksa perangkat jaringan atau layanan mentah. SSH membuka terminal terenkripsi ke server, dan lewat koneksi yang sama Anda bisa mengelola berkas dengan SFTP.',
       points: [
         'Status terbuka, tertutup, atau tersaring untuk setiap port',
         'Deteksi layanan umum dan banner grabbing',
@@ -174,6 +175,11 @@ const privacy: Privacy = {
       term: 'Bendera negara IP',
       detail:
         'Alamat IP publik pada hasil dikirim ke api.country.is untuk menampilkan bendera. IP lokal tidak pernah dikirim, dan fitur ini bisa dimatikan.',
+    },
+    {
+      term: 'Kredensial SSH di keychain',
+      detail:
+        'Kata sandi dan kunci privat SSH yang Anda simpan masuk ke keychain sistem, tidak pernah ke database aplikasi. Keluaran terminal SSH tidak disimpan di riwayat.',
     },
     {
       term: 'Kode sumber terbuka',
@@ -220,7 +226,7 @@ const id = {
     siteName: 'Tabalong NetTools',
     title: 'Tabalong NetTools: alat diagnostik jaringan',
     description:
-      'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, LAN Scan, dan HTTP Benchmark dalam satu aplikasi untuk macOS, Windows, iOS, dan Android. Gratis, tanpa akun, hasil tersimpan di perangkat Anda.',
+      'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, dan HTTP Benchmark dalam satu aplikasi untuk macOS, Windows, iOS, dan Android. Gratis, tanpa akun, hasil tersimpan di perangkat Anda.',
   },
 
   nav: {
@@ -240,7 +246,7 @@ const id = {
 
   hero: {
     title: 'Alat jaringan, tersimpan di perangkat Anda',
-    lead: 'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, LAN Scan, dan HTTP Benchmark dalam satu aplikasi. Gratis, tanpa akun, untuk macOS, Windows, iOS, dan Android.',
+    lead: 'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, dan HTTP Benchmark dalam satu aplikasi. Gratis, tanpa akun, untuk macOS, Windows, iOS, dan Android.',
     primary: 'Unduh untuk desktop',
     secondary: 'Lihat alat-alatnya',
     platforms:
@@ -344,9 +350,12 @@ const id = {
         heading: 'Data yang disimpan di perangkat',
         paragraphs: [
           'Aplikasi menyimpan riwayat tugas beserta hasilnya, daftar server, dan pengaturan di basis data lokal pada folder data aplikasi.',
-          'Di versi ini penyimpanan lokal tidak dienkripsi oleh aplikasi. Perlindungannya mengikuti enkripsi bawaan sistem operasi pada perangkat Anda.',
+          'Kata sandi dan kunci privat SSH yang Anda simpan masuk ke keychain sistem operasi: Keychain di macOS dan iOS, Credential Manager di Windows, dan penyimpanan berbasis Keystore di Android. Rahasia ini tidak pernah masuk ke basis data aplikasi, riwayat tugas, atau berkas ekspor. Basis data hanya mencatat nama kredensial, nama pengguna, dan sidik jari kunci host SSH yang sudah Anda kenali.',
+          'Selain rahasia di keychain, penyimpanan lokal di versi ini tidak dienkripsi oleh aplikasi. Perlindungannya mengikuti enkripsi bawaan sistem operasi pada perangkat Anda.',
         ],
         list: [
+          'Keluaran terminal SSH tidak disimpan di riwayat tugas, karena bisa memuat token atau isi berkas rahasia.',
+          'Kredensial SSH yang Anda hapus ikut terhapus dari keychain.',
           'Tugas dan server yang Anda hapus dari dalam aplikasi ikut terhapus dari penyimpanan.',
           'Lama riwayat tugas disimpan dapat diatur di Pengaturan.',
         ],
@@ -427,6 +436,7 @@ const id = {
         heading: 'Telnet tidak terenkripsi',
         paragraphs: [
           'Koneksi Telnet tidak dienkripsi. Data yang dikirim lewat Telnet, termasuk nama pengguna dan kata sandi, dapat terbaca di jaringan. Jangan mengirim kredensial melalui jaringan yang tidak Anda percayai.',
+          'Untuk masuk ke server, pakai SSH. Koneksinya terenkripsi, dan kunci host server diperiksa setiap kali tersambung.',
         ],
         list: [],
         links: [],
