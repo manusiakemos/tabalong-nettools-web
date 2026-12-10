@@ -9,6 +9,7 @@ import ChevronDown from '@lucide/astro/icons/chevron-down';
 import FileSearch from '@lucide/astro/icons/file-search';
 import Gauge from '@lucide/astro/icons/gauge';
 import Globe from '@lucide/astro/icons/globe';
+import KeyRound from '@lucide/astro/icons/key-round';
 import Network from '@lucide/astro/icons/network';
 import Pause from '@lucide/astro/icons/pause';
 import Play from '@lucide/astro/icons/play';
@@ -39,6 +40,7 @@ const toolIcons = {
   portscan: Radar,
   whois: FileSearch,
   telnet: SquareTerminal,
+  ssh: KeyRound,
   lanscan: Network,
   httpbench: Gauge,
 } satisfies Record<ToolKey, typeof Activity>;
@@ -115,7 +117,7 @@ const primaryLabel = hasStores ? t.nav.download : t.hero.primary;
     </div>
   </section>
 
-  <!-- The eight tools, as a list in the same order as the app's menu -->
+  <!-- The nine tools, as a list in the same order as the app's menu -->
   <section id="alat" class="border-outline-variant border-t" aria-labelledby="tools-title">
     <div class="wrap expanded:py-20 large:grid-cols-12 large:gap-12 grid grid-cols-1 gap-9 py-12">
       <div class="large:col-span-4">

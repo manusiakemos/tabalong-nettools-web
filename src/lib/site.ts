@@ -16,7 +16,7 @@ export const HOMEBREW_INSTALL = 'brew install --cask manusiakemos/tap/tabalong-n
 export const CLOUDFLARE_PRIVACY_URL = 'https://www.cloudflare.com/privacypolicy/';
 
 /** When the privacy policy and terms on this site were last changed. */
-export const LEGAL_UPDATED = '2026-12-09';
+export const LEGAL_UPDATED = '2026-12-10';
 
 /** The destinations the page texts refer to by key. */
 export const linkUrl: Record<LegalLinkKey, string> = {
