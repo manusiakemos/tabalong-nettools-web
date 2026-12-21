@@ -17,7 +17,17 @@ export interface LegalDoc {
 }
 
 export type ToolKey =
-  'ping' | 'traceroute' | 'dns' | 'portscan' | 'whois' | 'telnet' | 'ssh' | 'lanscan' | 'httpbench';
+  | 'ping'
+  | 'traceroute'
+  | 'dns'
+  | 'portscan'
+  | 'whois'
+  | 'telnet'
+  | 'ssh'
+  | 'lanscan'
+  | 'httpbench'
+  | 'speedtest'
+  | 'wifi';
 
 interface ToolItem {
   key: ToolKey;
@@ -84,7 +94,7 @@ interface Faq {
  * (net-tools/app/src/i18n/id.ts) so the website and the app say the same thing.
  */
 const tools: Tools = {
-  title: 'Sembilan alat dalam satu aplikasi',
+  title: 'Sebelas alat dalam satu aplikasi',
   intro:
     'Pilih alatnya, isi targetnya, lalu mulai. Hasil muncul bertahap selagi tugas berjalan dan bisa dihentikan kapan saja. Setiap tugas tersimpan di Riwayat Tugas.',
   items: [
@@ -111,6 +121,18 @@ const tools: Tools = {
       name: 'HTTP Benchmark',
       desc: 'Uji beban server web milik Anda',
       note: 'Hanya di desktop',
+    },
+    {
+      key: 'speedtest',
+      name: 'Speed Test',
+      desc: 'Ukur ping, download, dan upload ke server Anda',
+      note: '',
+    },
+    {
+      key: 'wifi',
+      name: 'Wi-Fi Analyzer',
+      desc: 'Lihat jaringan yang saling tumpang tindih dan saluran yang lega',
+      note: 'macOS, Windows, dan Android',
     },
   ],
 };
@@ -182,6 +204,11 @@ const privacy: Privacy = {
         'Kata sandi dan kunci privat SSH yang Anda simpan masuk ke keychain sistem, tidak pernah ke database aplikasi. Keluaran terminal SSH tidak disimpan di riwayat.',
     },
     {
+      term: 'Izin lokasi hanya untuk Wi-Fi',
+      detail:
+        'Android, macOS, dan Windows memperlakukan daftar Wi-Fi sebagai data lokasi, jadi Wi-Fi Analyzer memerlukan izin Lokasi untuk memindai. Lokasi Anda tidak pernah dibaca, disimpan, atau dikirim.',
+    },
+    {
       term: 'Kode sumber terbuka',
       detail: 'Lisensi MIT. Seluruh kode bisa diperiksa dan diaudit di {link}.',
       link: { key: 'appRepo', label: 'GitHub' },
@@ -206,6 +233,18 @@ const faq: Faq = {
       a: 'Pencarian mDNS di iOS memerlukan izin jaringan multicast dari Apple. Tanpa izin itu, LAN Scan tetap berjalan tetapi tanpa nama dari mDNS.',
     },
     {
+      q: 'Server Speed Test mana yang dipakai?',
+      a: 'Server Anda sendiri. Aplikasi tidak punya server uji bawaan, jadi tambahkan dulu server LibreSpeed, server web dengan URL download dan upload, atau server iperf3 (iperf3 -s, port 5201). Di data seluler, pasang batas data agar satu uji tidak menghabiskan kuota.',
+    },
+    {
+      q: 'Kenapa Wi-Fi Analyzer meminta izin lokasi?',
+      a: 'Android, macOS, dan Windows memperlakukan daftar jaringan Wi-Fi di sekitar sebagai data lokasi, jadi tanpa izin Lokasi sistem tidak memberikan daftar itu (macOS hanya menyembunyikan nama jaringan). Izin itu hanya membuka daftar Wi-Fi: lokasi Anda tidak dibaca, disimpan, atau dikirim.',
+    },
+    {
+      q: 'Kenapa Wi-Fi Analyzer tidak ada di iPhone dan iPad?',
+      a: 'iOS tidak menyediakan API publik untuk memindai jaringan Wi-Fi di sekitar, jadi Wi-Fi Analyzer hanya ada di macOS, Windows, dan Android.',
+    },
+    {
       q: 'Apakah ada versi web?',
       a: 'Tidak. Peramban tidak bisa mengirim paket ICMP atau membuka koneksi TCP mentah, jadi alat-alat ini berjalan sebagai aplikasi asli di perangkat Anda.',
     },
@@ -215,7 +254,7 @@ const faq: Faq = {
     },
     {
       q: 'Boleh dipakai untuk memindai jaringan siapa saja?',
-      a: 'Tidak. Port Scan, LAN Scan, dan HTTP Benchmark hanya boleh dipakai pada jaringan dan server milik Anda sendiri, atau yang pemiliknya sudah memberi izin. Memindai jaringan pihak lain tanpa izin bisa melanggar hukum.',
+      a: 'Tidak. Port Scan, LAN Scan, HTTP Benchmark, dan Speed Test hanya boleh dipakai pada jaringan dan server milik Anda sendiri, atau yang pemiliknya sudah memberi izin. Memindai jaringan pihak lain tanpa izin bisa melanggar hukum.',
     },
   ],
   terms: 'Aturan pemakaian yang lengkap ada di halaman {terms}.',
@@ -226,7 +265,7 @@ const id = {
     siteName: 'Tabalong NetTools',
     title: 'Tabalong NetTools: alat diagnostik jaringan',
     description:
-      'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, dan HTTP Benchmark dalam satu aplikasi untuk macOS, Windows, iOS, dan Android. Gratis, tanpa akun, hasil tersimpan di perangkat Anda.',
+      'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, HTTP Benchmark, Speed Test, dan Wi-Fi Analyzer dalam satu aplikasi untuk macOS, Windows, iOS, dan Android. Gratis, tanpa akun, hasil tersimpan di perangkat Anda.',
   },
 
   nav: {
@@ -246,7 +285,7 @@ const id = {
 
   hero: {
     title: 'Alat jaringan, tersimpan di perangkat Anda',
-    lead: 'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, dan HTTP Benchmark dalam satu aplikasi. Gratis, tanpa akun, untuk macOS, Windows, iOS, dan Android.',
+    lead: 'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, HTTP Benchmark, Speed Test, dan Wi-Fi Analyzer dalam satu aplikasi. Gratis, tanpa akun, untuk macOS, Windows, iOS, dan Android.',
     primary: 'Unduh untuk desktop',
     secondary: 'Lihat alat-alatnya',
     platforms:
@@ -350,12 +389,14 @@ const id = {
       {
         heading: 'Data yang disimpan di perangkat',
         paragraphs: [
-          'Aplikasi menyimpan riwayat tugas beserta hasilnya, daftar server, dan pengaturan di basis data lokal pada folder data aplikasi.',
+          'Aplikasi menyimpan riwayat tugas beserta hasilnya, daftar server, daftar server Speed Test, dan pengaturan di basis data lokal pada folder data aplikasi.',
           'Kata sandi dan kunci privat SSH yang Anda simpan masuk ke keychain sistem operasi: Keychain di macOS dan iOS, Credential Manager di Windows, dan penyimpanan berbasis Keystore di Android. Rahasia ini tidak pernah masuk ke basis data aplikasi, riwayat tugas, atau berkas ekspor. Basis data hanya mencatat nama kredensial, nama pengguna, dan sidik jari kunci host SSH yang sudah Anda kenali.',
           'Selain rahasia di keychain, penyimpanan lokal di versi ini tidak dienkripsi oleh aplikasi. Perlindungannya mengikuti enkripsi bawaan sistem operasi pada perangkat Anda.',
         ],
         list: [
           'Keluaran terminal SSH tidak disimpan di riwayat tugas, karena bisa memuat token atau isi berkas rahasia.',
+          'Hasil scan Wi-Fi Analyzer (nama jaringan, BSSID, saluran, dan kuat sinyal) hanya ditampilkan di perangkat dan disimpan di riwayat tugas lokal. Untuk pemantauan terus-menerus, riwayat hanya menyimpan putaran terakhir.',
+          'Riwayat Speed Test menyimpan URL dan host server tanpa nama pengguna dan kata sandi yang mungkin tertulis di URL.',
           'Kredensial SSH yang Anda hapus ikut terhapus dari keychain.',
           'Tugas dan server yang Anda hapus dari dalam aplikasi ikut terhapus dari penyimpanan.',
           'Lama riwayat tugas disimpan dapat diatur di Pengaturan.',
@@ -363,9 +404,24 @@ const id = {
         links: [],
       },
       {
+        heading: 'Izin Lokasi untuk Wi-Fi Analyzer',
+        paragraphs: [
+          'Android, macOS, dan Windows memperlakukan daftar jaringan Wi-Fi di sekitar sebagai data lokasi. Karena itu Wi-Fi Analyzer memerlukan izin Lokasi untuk memindai.',
+          'Aplikasi tidak pernah membaca, menyimpan, atau mengirim lokasi perangkat Anda. Izin itu hanya membuka daftar Wi-Fi, dan hasil scan tidak keluar dari perangkat. Yang diperlukan tiap sistem:',
+        ],
+        list: [
+          'Android: izin lokasi presisi dan Lokasi yang aktif. Izin diminta saat Anda pertama kali memulai scan, bukan saat aplikasi dibuka, dan hanya dipakai selagi aplikasi terbuka.',
+          'macOS: izin Lokasi diminta saat scan pertama. Tanpa izin itu sistem menyembunyikan nama jaringan dan BSSID, tetapi analisis saluran tetap berjalan.',
+          'Windows 11 versi 24H2 atau lebih baru: Location services dan “Let desktop apps access your location” harus aktif.',
+          'iPhone dan iPad: Wi-Fi Analyzer tidak tersedia, karena iOS tidak menyediakan API publik untuk memindai Wi-Fi.',
+        ],
+        links: [],
+      },
+      {
         heading: 'Permintaan yang dikirim ke internet',
         paragraphs: [
           'Aplikasi mengirim permintaan ke internet ketika Anda menjalankan sebuah alat. Tergantung alatnya, permintaan ditujukan ke host yang Anda periksa, ke resolver DNS yang Anda pilih, dan ke server whois yang berwenang atas domain atau alamat IP tersebut.',
+          'Speed Test hanya menghubungi server yang Anda tambahkan sendiri. Aplikasi tidak punya server uji bawaan, sehingga uji kecepatan tidak mengirim data ke pihak lain.',
           'Di luar itu ada dua permintaan lain, dan keduanya bersifat opsional:',
         ],
         list: [
@@ -421,14 +477,15 @@ const id = {
           'Tabalong NetTools disediakan sebagai alat diagnostik jaringan untuk keperluan yang sah.',
           'Alat berikut hanya boleh dipakai pada jaringan dan server milik Anda sendiri, atau yang pemiliknya sudah memberi izin:',
         ],
-        list: ['Port Scan', 'LAN Scan', 'HTTP Benchmark'],
+        list: ['Port Scan', 'LAN Scan', 'HTTP Benchmark', 'Speed Test'],
         links: [],
       },
       {
         heading: 'Tanggung jawab pengguna',
         paragraphs: [
           'Memindai jaringan atau menguji beban server milik pihak lain tanpa izin dapat melanggar hukum di Indonesia. Anda bertanggung jawab atas penggunaan aplikasi ini.',
-          'Untuk mencegah penyalahgunaan, aplikasi membatasi HTTP Benchmark sampai 64 koneksi dan 30 detik per uji, menyediakannya hanya di desktop, dan meminta konfirmasi kepemilikan server setiap kali dijalankan. Port Scan dan LAN Scan memakai batas konkurensi bawaan.',
+          'Untuk mencegah penyalahgunaan, aplikasi membatasi HTTP Benchmark sampai 64 koneksi dan 30 detik per uji, menyediakannya hanya di desktop, dan meminta konfirmasi kepemilikan server setiap kali dijalankan. Speed Test dibatasi 16 koneksi dan 30 detik per arah, dengan satu uji sekaligus. Port Scan dan LAN Scan memakai batas konkurensi bawaan.',
+          'Speed Test bisa memakai banyak data. Biaya data seluler menjadi tanggung jawab Anda; pasang batas data di layar Speed Test bila perlu.',
         ],
         list: [],
         links: [],
