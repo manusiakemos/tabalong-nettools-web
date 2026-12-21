@@ -30,7 +30,7 @@ const en: typeof id = {
     primary: 'Download for desktop',
     secondary: 'See the tools',
     platforms:
-      'Desktop downloads for macOS 11 or later and 64-bit Windows. iPhone, iPad, and Android versions follow in the app stores.',
+      'Desktop downloads for macOS 11 or later and 64-bit Windows. On iPhone, iPad, and Android, install it from the App Store and Google Play.',
     motionPause: 'Pause animation',
     motionPlay: 'Play animation',
     screenshotCaption:
@@ -175,7 +175,7 @@ const en: typeof id = {
   download: {
     title: 'Download Tabalong NetTools',
     intro:
-      'Desktop installers are published through GitHub Releases, where the desktop app also checks for updates automatically.',
+      'Desktop installers are published through GitHub Releases, where the desktop app also checks for updates automatically. The iPhone, iPad, and Android versions are on the App Store and Google Play.',
     latest: 'Latest version',
     published: 'Released',
     notes: 'Release notes',
@@ -186,6 +186,7 @@ const en: typeof id = {
     watch: 'Follow releases on GitHub',
     forYourDevice: 'For your device',
     get: 'Download',
+    getOn: 'Open in {store}',
     unavailable: 'Not available yet',
     comingSoon: 'Coming soon on {store}',
     checksum: 'SHA-256',

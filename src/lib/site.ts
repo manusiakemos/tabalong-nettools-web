@@ -31,4 +31,7 @@ export const linkUrl: Record<LegalLinkKey, string> = {
  * Store listings. Keep them empty until the app is published in the stores;
  * the download page then shows "coming soon" instead of a link.
  */
-export const STORE_URLS = { ios: '', android: '' } as const;
+export const STORE_URLS = {
+  ios: 'https://apps.apple.com/id/app/tabalong-nettools/id6845354638',
+  android: 'https://play.google.com/store/apps/details?id=id.go.tabalongkab.nettools',
+} as const;
