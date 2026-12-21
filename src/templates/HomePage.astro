@@ -6,6 +6,7 @@ import { linkUrl, STORE_URLS } from '../lib/site.ts';
 import Activity from '@lucide/astro/icons/activity';
 import Check from '@lucide/astro/icons/check';
 import ChevronDown from '@lucide/astro/icons/chevron-down';
+import CircleGauge from '@lucide/astro/icons/circle-gauge';
 import FileSearch from '@lucide/astro/icons/file-search';
 import Gauge from '@lucide/astro/icons/gauge';
 import Globe from '@lucide/astro/icons/globe';
@@ -16,6 +17,7 @@ import Play from '@lucide/astro/icons/play';
 import Radar from '@lucide/astro/icons/radar';
 import Route from '@lucide/astro/icons/route';
 import SquareTerminal from '@lucide/astro/icons/square-terminal';
+import Wifi from '@lucide/astro/icons/wifi';
 import appCompactDark from '../assets/app/app-compact-dark.png';
 import appCompactLight from '../assets/app/app-compact-light.png';
 import appHomeDark from '../assets/app/app-home-dark.png';
@@ -43,6 +45,8 @@ const toolIcons = {
   ssh: KeyRound,
   lanscan: Network,
   httpbench: Gauge,
+  speedtest: CircleGauge,
+  wifi: Wifi,
 } satisfies Record<ToolKey, typeof Activity>;
 
 const screenshots = {
@@ -117,7 +121,7 @@ const primaryLabel = hasStores ? t.nav.download : t.hero.primary;
     </div>
   </section>
 
-  <!-- The nine tools, as a list in the same order as the app's menu -->
+  <!-- The tools, as a list in the same order as the app's menu -->
   <section id="alat" class="border-outline-variant border-t" aria-labelledby="tools-title">
     <div class="wrap expanded:py-20 large:grid-cols-12 large:gap-12 grid grid-cols-1 gap-9 py-12">
       <div class="large:col-span-4">

@@ -6,7 +6,7 @@ const en: typeof id = {
     siteName: 'Tabalong NetTools',
     title: 'Tabalong NetTools: network diagnostic tools',
     description:
-      'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, and HTTP Benchmark in one app for macOS, Windows, iOS, and Android. Free, no account, results stored on your device.',
+      'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, HTTP Benchmark, Speed Test, and Wi-Fi Analyzer in one app for macOS, Windows, iOS, and Android. Free, no account, results stored on your device.',
   },
 
   nav: {
@@ -26,7 +26,7 @@ const en: typeof id = {
 
   hero: {
     title: 'Network tools, stored on your device',
-    lead: 'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, and HTTP Benchmark in one app. Free, no account, for macOS, Windows, iOS, and Android.',
+    lead: 'Ping, Trace Route, DNS Lookup, Port Scan, Whois, Telnet, SSH, LAN Scan, HTTP Benchmark, Speed Test, and Wi-Fi Analyzer in one app. Free, no account, for macOS, Windows, iOS, and Android.',
     primary: 'Download for desktop',
     secondary: 'See the tools',
     platforms:
@@ -40,7 +40,7 @@ const en: typeof id = {
   },
 
   tools: {
-    title: 'Nine tools in one app',
+    title: 'Eleven tools in one app',
     intro:
       'Pick a tool, enter a target, and start. Results stream in while the task runs and can be stopped at any time. Every task is saved to Recent Tasks.',
     items: [
@@ -57,6 +57,18 @@ const en: typeof id = {
         name: 'HTTP Benchmark',
         desc: 'Load test your own web server',
         note: 'Desktop only',
+      },
+      {
+        key: 'speedtest',
+        name: 'Speed Test',
+        desc: 'Measure ping, download and upload to your server',
+        note: '',
+      },
+      {
+        key: 'wifi',
+        name: 'Wi-Fi Analyzer',
+        desc: 'See which networks overlap and which channel is free',
+        note: 'macOS, Windows, and Android',
       },
     ],
   },
@@ -125,6 +137,11 @@ const en: typeof id = {
           'SSH passwords and private keys you save go into the system keychain, never into the app database. SSH terminal output is not kept in history.',
       },
       {
+        term: 'Location permission only for Wi-Fi',
+        detail:
+          'Android, macOS, and Windows treat the Wi-Fi list as location data, so Wi-Fi Analyzer needs Location permission to scan. Your location is never read, stored, or sent.',
+      },
+      {
         term: 'Open source',
         detail: 'MIT license. All of the code can be inspected and audited on {link}.',
         link: { key: 'appRepo', label: 'GitHub' },
@@ -149,6 +166,18 @@ const en: typeof id = {
         a: 'mDNS discovery on iOS needs a multicast networking entitlement from Apple. Without it, LAN Scan still runs, but without names from mDNS.',
       },
       {
+        q: 'Which server does Speed Test use?',
+        a: 'Your own. The app has no built-in test server, so first add a LibreSpeed server, a web server with download and upload URLs, or an iperf3 server (iperf3 -s, port 5201). On mobile data, set a data cap so a single test does not use up your quota.',
+      },
+      {
+        q: 'Why does Wi-Fi Analyzer ask for location permission?',
+        a: 'Android, macOS, and Windows treat the list of nearby Wi-Fi networks as location data, so without Location permission the system does not hand over that list (macOS only hides the network names). The permission only unlocks the Wi-Fi list: your location is not read, stored, or sent.',
+      },
+      {
+        q: 'Why is Wi-Fi Analyzer not on iPhone and iPad?',
+        a: 'iOS has no public API for scanning nearby Wi-Fi networks, so Wi-Fi Analyzer is only on macOS, Windows, and Android.',
+      },
+      {
         q: 'Is there a web version?',
         a: 'No. Browsers cannot send ICMP packets or open raw TCP connections, so these tools run as a native app on your device.',
       },
@@ -158,7 +187,7 @@ const en: typeof id = {
       },
       {
         q: 'Can I scan anyone’s network?',
-        a: 'No. Port Scan, LAN Scan, and HTTP Benchmark may only be used on networks and servers you own, or whose owner has given you permission. Scanning someone else’s network without permission may be illegal.',
+        a: 'No. Port Scan, LAN Scan, HTTP Benchmark, and Speed Test may only be used on networks and servers you own, or whose owner has given you permission. Scanning someone else’s network without permission may be illegal.',
       },
     ],
     terms: 'The full rules are on the {terms} page.',
@@ -247,12 +276,14 @@ const en: typeof id = {
       {
         heading: 'Data stored on your device',
         paragraphs: [
-          'The app stores your task history with its results, your server list, and your settings in a local database inside the app’s data folder.',
+          'The app stores your task history with its results, your server list, your Speed Test servers, and your settings in a local database inside the app’s data folder.',
           'SSH passwords and private keys you save go into the operating system’s keychain: Keychain on macOS and iOS, Credential Manager on Windows, and a Keystore-backed store on Android. These secrets never enter the app database, task history, or exported files. The database only records the credential name, the user name, and the fingerprints of SSH host keys you have accepted.',
           'Apart from the secrets in the keychain, local storage in this version is not encrypted by the app. It relies on the built-in encryption of your device’s operating system.',
         ],
         list: [
           'SSH terminal output is not kept in task history, because it can contain tokens or the contents of private files.',
+          'Wi-Fi Analyzer scan results (network names, BSSIDs, channels, and signal strength) are only shown on your device and kept in the local task history. When monitoring continuously, history keeps only the last round.',
+          'Speed Test history keeps the server URLs and hosts without any user name and password written in a URL.',
           'SSH credentials you delete are also removed from the keychain.',
           'Tasks and servers you delete in the app are deleted from storage.',
           'How long task history is kept can be set in Settings.',
@@ -260,9 +291,24 @@ const en: typeof id = {
         links: [],
       },
       {
+        heading: 'Location permission for Wi-Fi Analyzer',
+        paragraphs: [
+          'Android, macOS, and Windows treat the list of nearby Wi-Fi networks as location data. That is why Wi-Fi Analyzer needs Location permission to scan.',
+          'The app never reads, stores, or sends your device’s location. The permission only unlocks the Wi-Fi list, and scan results never leave your device. What each system needs:',
+        ],
+        list: [
+          'Android: precise location permission and Location turned on. The permission is requested the first time you start a scan, not when the app opens, and is only used while the app is open.',
+          'macOS: Location permission is requested on the first scan. Without it the system hides network names and BSSIDs, but the channel analysis still works.',
+          'Windows 11 version 24H2 or later: Location services and “Let desktop apps access your location” must be on.',
+          'iPhone and iPad: Wi-Fi Analyzer is not available, because iOS has no public API for scanning Wi-Fi.',
+        ],
+        links: [],
+      },
+      {
         heading: 'Requests sent to the internet',
         paragraphs: [
           'The app sends requests to the internet when you run a tool. Depending on the tool, they go to the host you are checking, to the DNS resolver you chose, and to the whois server responsible for the domain or IP address.',
+          'Speed Test only connects to servers you add yourself. The app has no built-in test server, so speed tests send no data to anyone else.',
           'Beyond that there are two more requests, and both are optional:',
         ],
         list: [
@@ -318,14 +364,15 @@ const en: typeof id = {
           'Tabalong NetTools is provided as a network diagnostic tool for legitimate use.',
           'The following tools may only be used on networks and servers you own, or whose owner has given you permission:',
         ],
-        list: ['Port Scan', 'LAN Scan', 'HTTP Benchmark'],
+        list: ['Port Scan', 'LAN Scan', 'HTTP Benchmark', 'Speed Test'],
         links: [],
       },
       {
         heading: 'Your responsibility',
         paragraphs: [
           'Scanning someone else’s network, or load testing their server, without permission may be illegal in Indonesia. You are responsible for how you use this app.',
-          'To limit misuse, the app caps HTTP Benchmark at 64 connections and 30 seconds per run, offers it on desktop only, and asks you to confirm you own the server every time it starts. Port Scan and LAN Scan use default concurrency limits.',
+          'To limit misuse, the app caps HTTP Benchmark at 64 connections and 30 seconds per run, offers it on desktop only, and asks you to confirm you own the server every time it starts. Speed Test is capped at 16 connections and 30 seconds per direction, one test at a time. Port Scan and LAN Scan use default concurrency limits.',
+          'Speed Test can use a lot of data. Mobile data charges are your responsibility; set a data cap on the Speed Test screen when needed.',
         ],
         list: [],
         links: [],
