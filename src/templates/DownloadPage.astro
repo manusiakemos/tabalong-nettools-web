@@ -117,7 +117,7 @@ const checksums = releaseChecksums(release);
           {
             STORE_URLS.ios ? (
               <a class="btn btn-secondary btn-sm" href={STORE_URLS.ios} data-download>
-                {d.get}
+                {d.getOn.replace('{store}', d.platforms.ios.store)}
                 <ExternalLink size={18} stroke-width={1.75} aria-hidden="true" />
               </a>
             ) : (
@@ -140,7 +140,7 @@ const checksums = releaseChecksums(release);
           {
             STORE_URLS.android ? (
               <a class="btn btn-secondary btn-sm" href={STORE_URLS.android} data-download>
-                {d.get}
+                {d.getOn.replace('{store}', d.platforms.android.store)}
                 <ExternalLink size={18} stroke-width={1.75} aria-hidden="true" />
               </a>
             ) : (

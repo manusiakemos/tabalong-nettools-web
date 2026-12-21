@@ -250,7 +250,7 @@ const id = {
     primary: 'Unduh untuk desktop',
     secondary: 'Lihat alat-alatnya',
     platforms:
-      'Unduhan desktop untuk macOS 11 atau lebih baru dan Windows versi 64-bit. Versi iPhone, iPad, dan Android menyusul di toko aplikasi.',
+      'Unduhan desktop untuk macOS 11 atau lebih baru dan Windows versi 64-bit. Untuk iPhone, iPad, dan Android, pasang dari App Store dan Google Play.',
     motionPause: 'Jeda animasi',
     motionPlay: 'Putar animasi',
     screenshotCaption: 'Beranda Tabalong NetTools di macOS: tagline dan delapan kartu alat.',
@@ -274,7 +274,7 @@ const id = {
   download: {
     title: 'Unduh Tabalong NetTools',
     intro:
-      'Installer desktop dibagikan lewat GitHub Releases. Aplikasi desktop memeriksa pembaruan otomatis dari sana.',
+      'Installer desktop dibagikan lewat GitHub Releases. Aplikasi desktop memeriksa pembaruan otomatis dari sana. Versi iPhone, iPad, dan Android ada di App Store dan Google Play.',
     latest: 'Versi terbaru',
     published: 'Dirilis',
     notes: 'Catatan rilis',
@@ -285,6 +285,7 @@ const id = {
     watch: 'Pantau rilis di GitHub',
     forYourDevice: 'Untuk perangkat Anda',
     get: 'Unduh',
+    getOn: 'Unduh di {store}',
     unavailable: 'Belum tersedia',
     comingSoon: 'Segera hadir di {store}',
     checksum: 'SHA-256',

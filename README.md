@@ -9,7 +9,7 @@ Aplikasinya ada di [manusiakemos/tabalong-nettools](https://github.com/manusiake
 | Indonesia (utama) | Inggris         | Isi                                                                                                               |
 | ----------------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `/`               | `/en/`          | Beranda: hero dengan tangkapan layar aplikasi, sembilan alat, tiga tampilan lebih dekat, privasi, pertanyaan umum |
-| `/unduh/`         | `/en/download/` | Installer desktop dari GitHub Releases, status toko aplikasi, catatan pemasangan                                  |
+| `/unduh/`         | `/en/download/` | Installer desktop dari GitHub Releases, tautan App Store dan Google Play, catatan pemasangan                      |
 | `/privasi/`       | `/en/privacy/`  | Kebijakan privasi                                                                                                 |
 | `/ketentuan/`     | `/en/terms/`    | Ketentuan penggunaan                                                                                              |
 | `404.html`        |                 | Halaman tidak ditemukan, dua bahasa                                                                               |
